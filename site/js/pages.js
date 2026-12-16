@@ -61,7 +61,9 @@
     const st = A.stats.unitStats(u.id);
     const era = eraOf(u.id);
     const num = String(u.id) === "0" ? "00" : String(u.id).padStart(2, "0");
+    const indexNum = String(u.id) === "0" ? "序" : String(u.id).padStart(2, "0");
     return `<a class="unit-card era-${era}${String(u.id) === "0" ? " prologue" : ""}" data-era="${era}" href="#/unit/${encodeURIComponent(u.id)}">
+      <span class="u-index" aria-hidden="true">${esc(indexNum)}</span>
       <div class="u-num">${String(u.id) === "0" ? "PROLOGUE" : "UNIT " + esc(String(u.id))}${opts.hidePeriod ? "" : ` <i>·</i> ${esc(u.period || "")}`}</div>
       <h3>${esc(u.title || "")}</h3>
       ${A.EN() ? "" : `<div class="u-zh">${esc(u.titleZh || unitTitleZh(u.id))}</div>`}
@@ -186,6 +188,7 @@
         <h1>${A.L("按单元学习", "Study by Unit")}</h1>
         <div class="sub">${A.L("共 9 个单元 + Prologue · 每个小节按 SPICE 五个视角整理。", "9 units + Prologue · every topic is organized through five SPICE lenses.")}</div>
       </div>
+      ${A.unitDirectoryHTML ? A.unitDirectoryHTML() : ""}
       ${eraBlockHTML(units)}
 
       <section class="graph-section atlas-graph" id="all-graph-section">

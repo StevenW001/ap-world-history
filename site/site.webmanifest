@@ -1,0 +1,18 @@
+{
+  "name": "AP History · 世界历史学习台",
+  "short_name": "AP History",
+  "description": "AP World History: Modern 互动学习台：双语笔记、词条、选择题与 SAQ / DBQ 训练。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d2227",
+  "theme_color": "#172431",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

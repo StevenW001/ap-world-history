@@ -44,6 +44,73 @@
     return A.EN() ? (e.nameEn || ERA_NAMES_EN[e.id] || e.name) : e.name;
   }
 
+  /* 公告数据支持 {zh, en} 双语对象；也兼容纯字符串。 */
+  function localized(value) {
+    if (!value) return "";
+    if (typeof value === "string") return value;
+    return A.EN() ? (value.en || value.zh || "") : (value.zh || value.en || "");
+  }
+
+  /* 彩色编号的单元速览：首页和学习页共用。 */
+  function unitDirectoryHTML() {
+    const units = A.data.units.slice().sort((a, b) => Number(a.id) - Number(b.id));
+    const items = units.map((u, i) => {
+      const era = A.eraOf(u.id);
+      const isPrologue = String(u.id) === "0";
+      const num = isPrologue ? "序" : String(u.id).padStart(2, "0");
+      const zh = u.titleZh || A.unitZhLabel(u);
+      const name = A.EN() ? (u.short || "Unit " + u.id) : (zh || u.title || "");
+      return `<a class="ud-item era-${era}${isPrologue ? " is-prologue" : ""}" href="#/unit/${encodeURIComponent(u.id)}" style="--era:var(--era-${era});--i:${i}" aria-label="${esc(A.L("进入", "Open") + " " + (isPrologue ? "Prologue" : "Unit " + u.id) + " · " + (u.title || "") + (zh ? " · " + zh : ""))}">
+        <span class="ud-num" aria-hidden="true">${esc(num)}</span>
+        <span class="ud-text"><b>${esc(name)}</b><small>${esc(u.period || "")}</small></span>
+        <span class="ud-go" aria-hidden="true">${TOOL_ICONS.arrow}</span>
+      </a>`;
+    }).join("");
+    return `<nav class="unit-directory" aria-label="${esc(A.L("单元速览", "Unit directory"))}">
+      <div class="ud-head">
+        <span class="ud-label"><i aria-hidden="true">✦</i> ${A.L("单元速览", "UNIT DIRECTORY")}</span>
+        <span class="ud-hint">${A.L("点选任意单元，直接进入", "Pick a unit to jump straight in")} <b aria-hidden="true">→</b></span>
+      </div>
+      <div class="ud-grid">${items}</div>
+    </nav>`;
+  }
+
+  function noticeCardHTML(n, isLatest) {
+    const items = Array.isArray(n.items) ? n.items : [];
+    return `<article class="notice-card${isLatest ? " is-latest" : ""}">
+      <div class="notice-meta">
+        <span class="notice-tag">${esc(localized(n.tag))}</span>
+        ${n.version ? `<span class="notice-ver">${esc(n.version)}</span>` : ""}
+        <time datetime="${esc(n.date || "")}">${esc(n.date || "")}</time>
+        ${isLatest ? `<span class="notice-new">${A.L("最新", "NEW")}</span>` : ""}
+      </div>
+      <h3>${esc(localized(n.title))}</h3>
+      ${n.intro ? `<p class="notice-intro">${esc(localized(n.intro))}</p>` : ""}
+      <ul class="notice-list">${items.map((it) => `<li>${esc(localized(it))}</li>`).join("")}</ul>
+    </article>`;
+  }
+
+  function noticeboardHTML() {
+    const list = Array.isArray(A.announcements) ? A.announcements.filter(Boolean) : [];
+    if (!list.length) return "";
+    const latest = list[0];
+    const archive = list.slice(1);
+    return `<section class="prem-section prem-notice" id="home-notice" aria-labelledby="noticeTitle">
+      <header class="prem-sec-head" data-reveal>
+        <div>
+          <span class="prem-kicker"><i>01</i> ${A.L("公告栏", "THE NOTICEBOARD")}</span>
+          <h2 id="noticeTitle">${A.L("更新了什么？", "What’s new?")}</h2>
+          <p>${A.L("每次更新都会在这里逐条写明具体改动。最新公告置顶，往期公告可展开回看。", "Every release is logged here with the exact changes. The latest notice is pinned above; earlier ones can be expanded.")}</p>
+        </div>
+        <span class="prem-sec-aside">${A.L(`共 ${list.length} 条公告`, `${list.length} notices`)}</span>
+      </header>
+      <div class="notice-board" data-reveal>
+        ${noticeCardHTML(latest, true)}
+        ${archive.length ? `<details class="notice-archive"><summary><span>${A.L("往期公告", "Previous notices")}</span><em>${archive.length}</em><i aria-hidden="true">⌄</i></summary><div class="notice-archive-list">${archive.map((n) => noticeCardHTML(n, false)).join("")}</div></details>` : ""}
+      </div>
+    </section>`;
+  }
+
   function unitCard(u, index) {
     const era = A.eraOf(u.id);
     const st = A.stats.unitStats(u.id);
@@ -55,6 +122,7 @@
       <span class="pu-ghost" aria-hidden="true">${isPrologue ? "0" : esc(String(u.id))}</span>
       <span class="pu-rule" aria-hidden="true"></span>
       <div class="pu-top">
+        <span class="pu-badge" aria-hidden="true">${isPrologue ? "序" : esc(num)}</span>
         <span class="pu-num">${isPrologue ? "PROLOGUE · 序章" : "UNIT " + esc(String(u.id))}</span>
         <span class="pu-period">${esc(u.period || "")}</span>
         <span class="pu-arrow" aria-hidden="true">${TOOL_ICONS.arrow}</span>
@@ -84,15 +152,6 @@
     const readPct = pct(readCount, nTopics);
     const firstUnread = topics.find((t) => !Store.isRead(t.id)) || topics[0];
     const wrongCount = Store.wrongCount();
-
-    const eraRail = A.ERAS.map((e) => {
-      const count = allUnits.filter((u) => A.eraOf(u.id) === e.id).length;
-      return `<button type="button" class="prem-era-pill era-${e.id}" data-home-jump="home-era-${e.id}" style="--era:var(--era-${e.id});--i:${e.id}" aria-label="${esc(A.L("跳到", "Jump to") + " " + (A.EN() ? e.nameEn : e.name))}">
-        <span class="pep-roman">${A.EN() && e.id === 0 ? "P" : e.roman}</span>
-        <span class="pep-txt"><b>${esc(eraName(e))}</b><small>${esc(e.years)}</small></span>
-        <span class="pep-count">${count} ${A.L("单元", count > 1 ? "units" : "unit")}</span>
-      </button>`;
-    }).join("");
 
     const eraSections = A.ERAS.map((e, idx) => {
       const us = allUnits.filter((u) => A.eraOf(u.id) === e.id);
@@ -217,16 +276,18 @@
         <span class="psb-meta">${A.L("按 AMSCO 教材单元编排", "Organized by AMSCO units")}</span>
       </div>
 
+      ${noticeboardHTML()}
+
       <section class="prem-section prem-course" id="home-course" aria-labelledby="courseTitle">
         <header class="prem-sec-head" data-reveal>
           <div>
-            <span class="prem-kicker"><i>01</i> THE JOURNEY</span>
+            <span class="prem-kicker"><i>02</i> THE JOURNEY</span>
             <h2 id="courseTitle">${A.L("十个单元，一条时间轴", "Ten units. One timeline.")}</h2>
-            <p>${A.L("从青铜时代的序章，到全球化进行时的当下。沿时间轴找到你的章节——每个单元都有专属的色族与清晰编号。", "From the Bronze Age prologue to globalization in the present. Follow the timeline, find your chapter — every unit has its own colour and clear number.")}</p>
+            <p>${A.L("从青铜时代的序章，到全球化进行时的当下。先在上方彩色目录里点选任意单元直达，或沿时间轴逐章浏览——每个单元都有专属的色族与清晰编号。", "From the Bronze Age prologue to globalization in the present. Jump straight to any unit in the colour-coded directory above, or scroll through the timeline — every unit has its own colour and clear number.")}</p>
           </div>
           <span class="prem-sec-aside">1200 <i>→</i> PRESENT</span>
         </header>
-        <div class="prem-era-rail" data-reveal>${eraRail}</div>
+        <div data-reveal>${unitDirectoryHTML()}</div>
         <div class="prem-eras">${eraSections}</div>
       </section>
 
@@ -234,7 +295,7 @@
         <div class="prem-spice-panel">
           <header class="prem-sec-head light" data-reveal>
             <div>
-              <span class="prem-kicker"><i>02</i> THE LENS</span>
+              <span class="prem-kicker"><i>03</i> THE LENS</span>
               <h2 id="spiceTitle">${A.L("用五种目光，读懂一个时代", "Five lenses. One era.")}</h2>
               <p>${A.L("每个小节都沿着 SPICE 五个视角展开：社会、政治、环境互动、文化与经济。把散落的事件放回它们的结构里，历史就会变得清晰。", "Every topic unfolds through SPICE: Social, Political, Interaction, Cultural and Economic. Put events back into their structures, and history comes into focus.")}</p>
             </div>
@@ -248,7 +309,7 @@
       <section class="prem-section prem-toolkit" aria-labelledby="toolkitTitle">
         <header class="prem-sec-head" data-reveal>
           <div>
-            <span class="prem-kicker"><i>03</i> THE INSTRUMENTS</span>
+            <span class="prem-kicker"><i>04</i> THE INSTRUMENTS</span>
             <h2 id="toolkitTitle">${A.L("你的学习装备", "Your study instruments")}</h2>
             <p>${A.L("读懂，记住，练会。一套为这场长途旅行准备的工具，全部免费开放。", "Read it, remember it, practice it. A complete kit for the journey — all free to use.")}</p>
           </div>
@@ -349,4 +410,5 @@
       mount(app);
     },
   };
+  A.unitDirectoryHTML = unitDirectoryHTML;
 })();

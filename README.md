@@ -1,6 +1,6 @@
 # AP World History 学习台
 
-一个可在线访问的 AP World History 学习网站：按 AMSCO 教材的**单元 / 小节**组织内容，用 **SPICE** 视角讲解每个小节，重要历史术语可点击查看词条；配套的选择题练习支持小节小测、单元测试、整体大考和自定义组卷，做错自动进入错题集并给出中英双语解析，另有 SAQ / DBQ 问答训练。线上版还提供新的学习首页、免费账号注册 / 登录、协议阅读确认与 GitHub Star / 反馈入口。
+一个可在线访问的 AP World History 学习网站：按 AMSCO 教材的**单元 / 小节**组织内容，用 **SPICE** 视角讲解每个小节，重要历史术语可点击查看词条；配套的选择题练习支持小节小测、单元测试、整体大考和自定义组卷，做错自动进入错题集并给出中英双语解析，另有 SAQ / DBQ 问答训练。线上版还提供新的学习首页、免费账号注册 / 登录、协议阅读确认、带更新日志的公告栏，以及 GitHub Star / 反馈入口；针对 iPhone、安卓手机、iPad 与安卓平板都做了响应式适配。
 
 ## 在线访问
 
@@ -19,8 +19,13 @@
 
 ## 功能一览
 
-### 0. 新首页与账号系统
-- 新版首页：深色沉浸式 Hero、动画与进度概览、SPICE 视角卡片、九大单元卡片与主题动效，桌面端和手机端自适应，支持暗色主题。
+### 0. 新首页、单元速览与公告栏
+- 新版首页：深色沉浸式 Hero、动画与进度概览、SPICE 视角卡片、九大单元卡片与主题动效，桌面端、平板和手机端自适应，支持暗色主题。
+- **公告栏「更新了什么？」**：首页 Hero 下方固定展示最近一次更新，最新公告默认展开，写明版本号、日期与本次具体改动；往期公告折叠在「往期公告」里，点开可查看。公告数据由 `site/data/announcements.js` 提供，每次更新都在最前面加一条新公告。
+- **更醒目的单元入口**：首页与「按单元学习」页顶部都有「单元速览」彩色编号目录（序 + 01–09），点击即可直达对应单元；Prologue 与九个单元卡片也都加上了大号彩色编号徽章、中英文标题、中文概览和进度，单元比之前更容易一眼识别、快速跳转。
+- **全端响应式**：重做了 360 / 390 手机、768 / 820 iPad、800 安卓平板、1024 小尺寸平板横屏以及 1180 iPad 横屏下的顶栏两行布局与间距；手机端 Hero 压紧并重新排版，关系网络标题与工具栏改为纵向、目录改为可横滑胶囊，词汇筛选双列、测试与问答按钮加大触控面积。iOS 输入框使用 16px 字号避免聚焦放大，并适配刘海 / 手势安全区。
+
+### 0.1 账号系统
 - 免费账号：用户名 3–24 位（中文、字母、数字、`_`、`-`）；密码至少 8 位且同时包含字母和数字。无需邮箱或手机号。
 - 首次注册 / 首次登录（以及协议版本更新后）必须把《使用协议与隐私说明》**从开头滚动读完**、进度达到 100% 后，「我已读完，同意并继续」按钮才可点击；服务器会记录同意的协议版本与时间。只读模式下可随时重新查看完整协议。
 - 每次登录（以及注册成功）后弹出 Star 提示：可直接前往 GitHub 仓库点 Star、打开 Issues 留言反馈，或选择「好的，先继续学习」。账户菜单也随时保留 Star 与仓库反馈入口。
@@ -29,6 +34,7 @@
 
 ### 1. 学习页（按单元 / 小节）
 - 9 个单元（Unit 1–9）+ Prologue 背景单元，与 AMSCO 教材的 Topic 一一对应。
+- 页面顶部提供 10 个单元的速览目录；每张单元卡片都有 01–09 大号彩色编号徽章与中文概览，单元辨识度更高。
 - 每个小节：Essential Question（英/中）、本节速览、**SPICE 五段讲解**（Social 社会 / Political 政治 / Interaction 环境互动 / Cultural 文化 / Economic 经济）、考试要点、教材小节结构、本节词条。
 - 讲解中的历史术语会**高亮并可点击**，点开是类似维基的词条卡片（可再打开完整词条页）。
 - 「标记为已学」记录学习进度。
@@ -67,6 +73,8 @@
 ### 7. 主题与界面
 - 右上角可切换 **纸张 / 暗夜 / 海蓝 / 青瓷** 四套配色，选择会保存在本地；也支持在地址栏用 `?theme=dark` 这类参数直接指定。
 - 支持中英文界面切换，内置数字滚动、阅读进度、目录 scrollspy 等阅读增强。
+- 手机与小尺寸平板支持两行顶栏（品牌与账号 / 语言 / 主题一行，六个主导航一行），语言与主题按钮保留文字标签；语言来回切换时会完整恢复中文界面。
+- 已提供站点图标、`favicon`、Apple Touch Icon（180×180）和 Web App Manifest（192/512 PNG），可「添加到主屏幕」。
 
 ## 目录结构
 
@@ -79,11 +87,13 @@ History/
 ├─ site/                 # 网站本体（Cloudflare Pages 的构建输出目录）
 │  ├─ index.html
 │  ├─ _headers           # Cloudflare Pages 响应头（安全头）
-│  ├─ css/               # style.css / atlas.css / home.css / auth.css
+│  ├─ css/               # style.css / atlas.css / home.css / auth.css / responsive.css
 │  ├─ js/                # core / pages / graph / frq / i18n / atlas / boot
 │  │                     # home.js / auth.js / agreement.js
 │  ├─ data/              # units / topics / terms / questions / graphs / frq（JS 数据）
-│  └─ assets/quiz/       # 题目配图
+│  │                     # announcements.js（公告栏 / 更新日志）
+│  ├─ site.webmanifest   # 添加到主屏幕的 Web App Manifest
+│  └─ assets/            # favicon、apple-touch-icon、192/512 图标、quiz/ 题目配图
 ├─ functions/            # Cloudflare Pages Functions（账号 API）
 │  ├─ api/[[path]].js    # /api/health、/api/auth/me|register|login|logout
 │  └─ _lib/crypto.js     # PBKDF2、随机会话、安全比较等
@@ -105,7 +115,7 @@ History/
 - **D1 数据库：** `ap-history-db`，绑定名 `DB`（production 与 preview 均已绑定）；初始迁移 `migrations/0001_init.sql`
 - **线上地址：** <https://steven-ap-world-history.pages.dev>
 
-以后更新网站只需在此项目目录提交并推送：
+以后更新网站只需在此项目目录提交并推送（**每次更新请先在公告栏发公告**，见下）：
 
 ```powershell
 git add .
@@ -114,6 +124,15 @@ git push
 ```
 
 每次推送后，Cloudflare Pages 会自动检测到 `main` 分支的新提交、构建 Pages Functions 并重新部署；也可以在 Cloudflare 控制台的 **Workers & Pages → steven-ap-world-history → Deployments** 查看每次部署的状态和地址。
+
+### 公告栏发布约定（每次更新必做）
+
+公告数据在 **`site/data/announcements.js`**（`window.APP.announcements`）。每次改动网站后、提交推送前：
+
+1. 在最前面（数组第一条）新增一条公告，版本号递增；`date` 写实际更新日期（`YYYY-MM-DD`）。
+2. `title`、`summary`、`items` 用中文写清**具体做了什么**；`titleEn`、`summaryEn`、`itemsEn` 写对应英文（英文界面使用），旧公告原样保留。
+3. 如果改了 CSS / JS，在 `site/index.html` 对应 `<link>` / `<script>` 上更新 `?v=` 版本号，避免老访客拿到旧缓存。
+4. 完成验证后再 `git add . && git commit && git push`，Cloudflare 会自动部署，新公告随该次部署上线。
 
 ### 本地开发账号功能（可选）
 

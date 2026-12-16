@@ -162,26 +162,54 @@
     if (out == null || out === core) return null;
     return lead + out + tail;
   }
+  /* 记住被英文替换前的原始文本 / 属性，切回中文时可以无损恢复（尤其是静态顶栏）。 */
+  const i18nOrigText = new WeakMap();
+  const i18nOrigAttrs = new WeakMap();
   function translateDom(root) {
-    if (!EN() || !root) return;
+    if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
+    const attrEls = root.querySelectorAll("[placeholder],[title],[aria-label]");
+    if (!EN()) {
+      // 从英文切回中文：还原此前翻译过的静态节点。
+      for (const node of nodes) {
+        if (i18nOrigText.has(node)) node.nodeValue = i18nOrigText.get(node);
+      }
+      attrEls.forEach((el) => {
+        const orig = i18nOrigAttrs.get(el);
+        if (!orig) return;
+        Object.keys(orig).forEach((attr) => {
+          if (el.hasAttribute(attr)) el.setAttribute(attr, orig[attr]);
+        });
+      });
+      return;
+    }
     for (const node of nodes) {
       const parent = node.parentElement;
       if (!parent) continue;
       if (parent.closest("textarea,script,style,.term-link .tl-zh,.keep-zh")) continue;
       // 数据内容（英文模式本该是英文）中也可能出现中文补充；只翻译界面词
       const tr = translateText(node.nodeValue);
-      if (tr != null) node.nodeValue = tr;
+      if (tr != null) {
+        if (!i18nOrigText.has(node)) i18nOrigText.set(node, node.nodeValue);
+        node.nodeValue = tr;
+      }
     }
-    root.querySelectorAll("[placeholder],[title],[aria-label]").forEach((el) => {
+    attrEls.forEach((el) => {
+      const orig = i18nOrigAttrs.get(el) || {};
+      let changed = false;
       ["placeholder", "title", "aria-label"].forEach((attr) => {
         const v = el.getAttribute(attr);
         if (!v) return;
         const tr = translateText(v);
-        if (tr != null) el.setAttribute(attr, tr.replace(/^\s+|\s+$/g, ""));
+        if (tr != null) {
+          if (!Object.prototype.hasOwnProperty.call(orig, attr)) orig[attr] = v;
+          el.setAttribute(attr, tr.replace(/^\s+|\s+$/g, ""));
+          changed = true;
+        }
       });
+      if (changed) i18nOrigAttrs.set(el, orig);
     });
   }
   /* 语言相关的数据字段读取 */
