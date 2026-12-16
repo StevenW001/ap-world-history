@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP History</title>
+<meta name="theme-color" content="#172431">
+<link rel="stylesheet" href="css/style.css?v=20261215231914">
+<link rel="stylesheet" href="css/atlas.css?v=20261215231914">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/">
+      <span class="brand-text"><b>AP History</b></span>
+    </a>
+    <nav class="nav">
+      <a href="#/" data-nav="home">总览</a>
+      <a href="#/study" data-nav="study">学习</a>
+      <a href="#/vocab" data-nav="vocab">词汇</a>
+      <a href="#/quiz" data-nav="quiz">测试</a>
+      <a href="#/frq" data-nav="frq">问答</a>
+      <a href="#/wrong" data-nav="wrong">错题集 <span class="nav-badge" id="wrongBadge" hidden>0</span></a>
+    </nav>
+    <div class="lang-box">
+      <button class="lang-toggle" id="langToggle" title="切换语言 / Switch language" aria-label="切换语言">
+        <span class="lang-name" id="langName">中文</span><span class="caret">▾</span>
+      </button>
+      <div class="theme-menu lang-menu" id="langMenu" hidden>
+        <button class="theme-item" data-lang-pick="zh"><i class="lang-i">中</i>中文<span class="t-hint">Chinese</span></button>
+        <button class="theme-item" data-lang-pick="en"><i class="lang-i">EN</i>English<span class="t-hint">英文</span></button>
+      </div>
+    </div>
+    <div class="theme-box">
+      <button class="theme-toggle" id="themeToggle" title="切换界面配色" aria-label="切换界面配色">
+        <span class="theme-dot" id="themeDot"></span><span class="theme-name" id="themeName">纸张</span><span class="caret">▾</span>
+      </button>
+      <div class="theme-menu" id="themeMenu" hidden>
+        <button class="theme-item" data-theme-pick="paper"><i style="background:#f8f5ee;border:1px solid #d8d0bd"></i>纸张<span class="t-hint">暖白纸感</span></button>
+        <button class="theme-item" data-theme-pick="dark"><i style="background:#1d2422"></i>暗夜<span class="t-hint">深色护眼</span></button>
+        <button class="theme-item" data-theme-pick="ocean"><i style="background:#eef4f7"></i>海蓝<span class="t-hint">冷调清爽</span></button>
+        <button class="theme-item" data-theme-pick="olive"><i style="background:#eef0e2"></i>青瓷<span class="t-hint">青灰古典</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="app"></main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>AP History · 在线学习台</span>
+    <span class="footer-dim">内容整理自 AMSCO 教材 · 仅供个人学习</span>
+  </div>
+</footer>
+
+<!-- 词条抽屉 -->
+<div class="term-overlay" id="termOverlay" hidden>
+  <div class="term-sheet" id="termSheet" role="dialog" aria-modal="true" aria-label="词条详情"></div>
+</div>
+
+<!-- 通用弹层（闪卡等） -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+
+<script src="data/units.js?v=20261215231914"></script>
+<script src="data/topics.js?v=20261215231914"></script>
+<script src="data/terms.js?v=20261215231914"></script>
+<script src="data/questions.js?v=20261215231914"></script>
+<script src="data/graphs.js?v=20261215231914"></script>
+<script src="data/frq.js?v=20261215231914"></script>
+<script src="js/i18n.js?v=20261215231914"></script>
+<script src="js/core.js?v=20261215231914"></script>
+<script src="js/graph.js?v=20261215231914"></script>
+<script src="js/pages.js?v=20261215231914"></script>
+<script src="js/frq.js?v=20261215231914"></script>
+<script src="js/boot.js?v=20261215231914"></script>
+<script src="js/atlas.js?v=20261215231914"></script>
+</body>
+</html>
