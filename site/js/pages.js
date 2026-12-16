@@ -94,6 +94,10 @@
      ====================================================================== */
   A.route("/", () => {
     const app = $("#app");
+    if (A.home && typeof A.home.render === "function") {
+      A.home.render(app);
+      return;
+    }
     const nTerms = A.data.terms.length;
     const nQ = A.data.questions.length;
     const nTopics = A.data.topics.length;
@@ -1344,4 +1348,3 @@
      路由表初始化提示（boot.js 负责启动）
      ====================================================================== */
 })();
-

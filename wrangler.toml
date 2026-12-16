@@ -1,0 +1,9 @@
+name = "steven-ap-world-history"
+compatibility_date = "2026-12-16"
+pages_build_output_dir = "site"
+
+# The binding name here must match `env.DB` in functions/api/[[path]].js.
+[[d1_databases]]
+binding = "DB"
+database_name = "ap-history-db"
+database_id = "13427e85-51f2-47d3-86a2-48ab53307e16"

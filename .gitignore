@@ -5,6 +5,10 @@
 # Local QA / debugging pages (not part of the production site)
 /site/_*.html
 
+# Wrangler local development state (local D1 data, caches)
+/.wrangler/
+/.dev.vars
+
 # Harness / editor / OS artifacts
 /.ptc-repl-*
 .DS_Store

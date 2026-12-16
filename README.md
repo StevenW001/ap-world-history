@@ -1,22 +1,31 @@
 # AP World History 学习台
 
-一个可在线访问的 AP World History 学习网站：按 AMSCO 教材的**单元 / 小节**组织内容，用 **SPICE** 视角讲解每个小节，重要历史术语可点击查看词条；配套的选择题练习支持小节小测、单元测试、整体大考和自定义组卷，做错自动进入错题集并给出中英双语解析，另有 SAQ / DBQ 问答训练。
+一个可在线访问的 AP World History 学习网站：按 AMSCO 教材的**单元 / 小节**组织内容，用 **SPICE** 视角讲解每个小节，重要历史术语可点击查看词条；配套的选择题练习支持小节小测、单元测试、整体大考和自定义组卷，做错自动进入错题集并给出中英双语解析，另有 SAQ / DBQ 问答训练。线上版还提供新的学习首页、免费账号注册 / 登录、协议阅读确认与 GitHub Star / 反馈入口。
 
 ## 在线访问
 
 **网站地址：** <https://steven-ap-world-history.pages.dev>
 
-- 网站托管在 **Cloudflare Pages**（Free 免费套餐），由 GitHub 仓库 `StevenW001/ap-world-history` 的 `main` 分支通过 Git 集成自动部署。
-- 网站是纯静态前端，所有学习数据随站点一起发布，不需要单独部署数据库或后端。
-- 学习进度、单词掌握情况、错题和测试记录只保存在**当前浏览器本地**（`localStorage`），不会跨设备同步，也不会上传到服务器。
+- 网站托管在 **Cloudflare Pages**（Free 免费套餐），由 GitHub 仓库 `StevenW001/ap-world-history` 的 `main` 分支通过 Git 集成自动构建、部署。
+- 学习页面和题库是静态前端；账号 API 由 **Cloudflare Pages Functions** 提供，账号数据存储在 **Cloudflare D1**（免费额度内）。不需要自己的服务器，也没有付费依赖。
+- 学习进度、单词掌握情况、错题和测试记录仍只保存在**当前浏览器本地**（`localStorage`），不会跨设备同步，也不会上传到服务器。
+- 账号只需用户名和密码（无邮箱、手机号）；数据库只保存用户名、口令校验值、协议同意记录与登录会话摘要。目前不提供邮箱找回密码或自助注销，如需注销账号请到 GitHub Issues 留言。
 
 ## 本地打开
 
-仍然可以像以前一样离线使用：双击根目录的 **`启动网站.bat`**（会用默认浏览器打开 `site\index.html`），或直接双击 `site\index.html`。
+仍然可以像以前一样离线学习：双击根目录的 **`启动网站.bat`**（会用默认浏览器打开 `site\index.html`），或直接双击 `site\index.html`。离线模式下题库、词条、测试、错题、进度等功能照常，账号注册 / 登录不可用（需要线上 Pages Functions 与 D1）。
 
 > 建议使用 Chrome / Edge 等现代浏览器。
 
 ## 功能一览
+
+### 0. 新首页与账号系统
+- 新版首页：深色沉浸式 Hero、动画与进度概览、SPICE 视角卡片、九大单元卡片与主题动效，桌面端和手机端自适应，支持暗色主题。
+- 免费账号：用户名 3–24 位（中文、字母、数字、`_`、`-`）；密码至少 8 位且同时包含字母和数字。无需邮箱或手机号。
+- 首次注册 / 首次登录（以及协议版本更新后）必须把《使用协议与隐私说明》**从开头滚动读完**、进度达到 100% 后，「我已读完，同意并继续」按钮才可点击；服务器会记录同意的协议版本与时间。只读模式下可随时重新查看完整协议。
+- 每次登录（以及注册成功）后弹出 Star 提示：可直接前往 GitHub 仓库点 Star、打开 Issues 留言反馈，或选择「好的，先继续学习」。账户菜单也随时保留 Star 与仓库反馈入口。
+- 账号菜单可查看用户名、加入日期、协议版本、已同意状态，并可退出登录；会话默认 30 天，刷新页面或重开浏览器后自动恢复。
+- 账号仅用于保存学习者身份与协议同意记录，学习和进度数据仍留在当前浏览器；学习进度不会被上传到账号。
 
 ### 1. 学习页（按单元 / 小节）
 - 9 个单元（Unit 1–9）+ Prologue 背景单元，与 AMSCO 教材的 Topic 一一对应。
@@ -65,27 +74,36 @@
 History/
 ├─ .gitignore            # 不把本地素材、开发工具、浏览器资料提交到仓库
 ├─ README.md
+├─ wrangler.toml         # Cloudflare Pages / D1 绑定配置
 ├─ 启动网站.bat          # 本地离线启动
 ├─ site/                 # 网站本体（Cloudflare Pages 的构建输出目录）
 │  ├─ index.html
 │  ├─ _headers           # Cloudflare Pages 响应头（安全头）
-│  ├─ css/               # style.css / atlas.css
+│  ├─ css/               # style.css / atlas.css / home.css / auth.css
 │  ├─ js/                # core / pages / graph / frq / i18n / atlas / boot
+│  │                     # home.js / auth.js / agreement.js
 │  ├─ data/              # units / topics / terms / questions / graphs / frq（JS 数据）
 │  └─ assets/quiz/       # 题目配图
+├─ functions/            # Cloudflare Pages Functions（账号 API）
+│  ├─ api/[[path]].js    # /api/health、/api/auth/me|register|login|logout
+│  └─ _lib/crypto.js     # PBKDF2、随机会话、安全比较等
+├─ migrations/           # D1 SQL migrations
+│  └─ 0001_init.sql      # users / sessions / auth_attempts
 └─ work/                 # 本地内容生成、抽取与 QA 工具（仅本地保留，不纳入 Git）
 ```
 
 ## 部署与更新
 
-本项目采用 **GitHub → Cloudflare Pages Git 集成**，不使用 Workers、数据库或其他付费服务。
+本项目采用 **GitHub → Cloudflare Pages Git 集成**，后端能力由 **Cloudflare Pages Functions + D1** 提供，全部在免费套餐额度内。
 
-- **GitHub 仓库：** <https://github.com/StevenW001/ap-world-history>（私有仓库，含完整可部署源码）
+- **GitHub 仓库：** <https://github.com/StevenW001/ap-world-history>（公开仓库，含完整可部署源码）
 - **Cloudflare Pages 项目：** `steven-ap-world-history`
 - **生产分支：** `main`
 - **框架预设：** None / 无
-- **构建命令：** 留空（纯静态站点，无需构建）
+- **构建命令：** 留空（静态站点无需构建；Functions 会在部署时自动编译）
 - **构建输出目录：** `site`
+- **D1 数据库：** `ap-history-db`，绑定名 `DB`（production 与 preview 均已绑定）；初始迁移 `migrations/0001_init.sql`
+- **线上地址：** <https://steven-ap-world-history.pages.dev>
 
 以后更新网站只需在此项目目录提交并推送：
 
@@ -95,9 +113,33 @@ git commit -m "更新学习内容"
 git push
 ```
 
-Cloudflare Pages 会自动检测到 `main` 分支的新提交并重新部署；也可以在 Cloudflare 控制台的 **Workers & Pages → steven-ap-world-history → Deployments** 查看每次部署的状态和地址。
+每次推送后，Cloudflare Pages 会自动检测到 `main` 分支的新提交、构建 Pages Functions 并重新部署；也可以在 Cloudflare 控制台的 **Workers & Pages → steven-ap-world-history → Deployments** 查看每次部署的状态和地址。
 
-> `work/` 中混有大量教材抽取中间文件、生成脚本和浏览器测试资料，体积大且含本地环境信息，已通过 `.gitignore` 排除；`site/_*.html` 是本地 QA 页面，也不会进入仓库或线上站点。
+### 本地开发账号功能（可选）
+
+本地运行账号 API 需要 Node.js 以及 Wrangler，并在项目根目录执行（Wrangler 会读取 `wrangler.toml` 的 Pages/D1 配置）：
+
+```powershell
+npx wrangler@4 d1 migrations apply ap-history-db --local
+npx wrangler@4 pages dev site
+```
+
+打开命令输出的本地地址即可。若要对线上数据库执行尚未应用的迁移：
+
+```powershell
+$env:CLOUDFLARE_API_TOKEN = "<你的 Cloudflare API Token>"
+npx wrangler@4 d1 migrations apply ap-history-db --remote
+```
+
+API Token 只在本地环境变量中设置，**不要写入仓库或提交到 Git**。建议仅授予 `Cloudflare Pages: Edit` 与 `D1: Edit` 权限；自动化部署本身由 GitHub → Cloudflare Pages 集成完成，不需要把 Token 放进 GitHub Secrets。
+
+### 账号安全与数据说明
+
+- 密码不会以明文离开浏览器：浏览器先做 PBKDF2-SHA256（210,000 次），服务器再对派生值用随机盐做一次 PBKDF2-SHA256（12,000 次）后存入 D1。
+- 登录会话是随机、不可猜测的令牌；D1 只保存其 SHA-256 摘要，浏览器通过 `HttpOnly`、`SameSite=Lax`、HTTPS 下 `Secure` 的 Cookie 持有。
+- 注册 / 登录带有按 IP 与按用户名的频率限制；错误响应不区分「用户不存在」与「密码错误」；写操作校验同源 `Origin`。
+- 账号表只含用户名、口令校验值、协议同意版本/时间、创建/最近登录时间；不保存邮箱、手机号、真实姓名或学习进度。
+- `work/` 中混有大量教材抽取中间文件、生成脚本和浏览器测试资料，体积大且含本地环境信息，已通过 `.gitignore` 排除；`site/_*.html` 是本地 QA 页面，`work/`、`.wrangler/`、`.dev.vars` 等也不会进入仓库或线上站点。
 
 ## 内容来源与说明
 
