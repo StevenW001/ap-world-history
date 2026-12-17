@@ -509,7 +509,7 @@
           <div class="land-options">
             ${optionBtn("about", "01", "关于我们", "About us", "一个独立、免费、非商业的个人学习项目。", "An independent, free, non-commercial study project.", "ABOUT US")}
             ${optionBtn("intro", "02", "网站介绍", "About the site", "从单元章节到关系图谱，这本星图里有什么。", "From units and chapters to the knowledge graph — what lives inside.", "THE ATLAS")}
-            ${optionBtn("changelog", "03", "更新日志", "Changelog", latest ? T(`最新 ${latest.version || ""} · ${latest.date || ""}。每一次更新，都写清楚做了什么。`, `Latest ${latest.version || ""} · ${latest.date || ""}. Every release, spelled out in full.`) : "每一次更新，都写清楚做了什么。", "Every release, spelled out in full.", latest ? `<span class="lo-live"><b>v1.3</b> · ${esc(latest.date || "")}</span>` : "CHANGELOG")}
+            ${optionBtn("changelog", "03", "更新日志", "Changelog", latest ? T(`最新 ${latest.version || ""} · ${latest.date || ""}。每一次更新，都写清楚做了什么。`, `Latest ${latest.version || ""} · ${latest.date || ""}. Every release, spelled out in full.`) : "每一次更新，都写清楚做了什么。", "Every release, spelled out in full.", latest ? `<span class="lo-live"><b>${esc(latest.version || "")}</b> · ${esc(latest.date || "")}</span>` : "CHANGELOG")}
           </div>
           <p class="land-details-note">${T("点开即看，不跳页；关掉之后，仍在这里。", "Open in place — close it and you are still right here.")}</p>
         </div>
