@@ -114,18 +114,27 @@
   syncLangUI();
 
   /* ---------- 路由启动 ---------- */
-  window.addEventListener("hashchange", () => A.render());
-  document.addEventListener("DOMContentLoaded", () => {
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
     updateWrongBadge();
-    if (!location.hash) location.replace("#/");
-    A.render();
-    A.translateDom(document.body);
-  });
-  // 若 DOM 已就绪（脚本在 body 末尾）
-  if (document.readyState !== "loading") {
-    updateWrongBadge();
-    if (!location.hash) location.replace("#/");
-    A.render();
-    A.translateDom(document.body);
+    if (!location.hash) {
+      try { history.replaceState(null, "", "#/"); } catch (_) { location.replace("#/"); }
+    }
+    const afterSession = () => {
+      A.render();
+      A.translateDom(document.body);
+    };
+    if (A.auth && A.auth.ready) A.auth.ready.then(afterSession);
+    else afterSession();
   }
+  window.addEventListener("hashchange", () => {
+    if (!started) return;
+    if (A.auth && A.auth.ready) A.auth.ready.then(() => A.render());
+    else A.render();
+  });
+  document.addEventListener("DOMContentLoaded", start);
+  // 若 DOM 已就绪（脚本在 body 末尾）
+  if (document.readyState !== "loading") start();
 })();

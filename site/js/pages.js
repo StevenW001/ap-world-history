@@ -94,7 +94,7 @@
   /* ======================================================================
      首页（atlas 改版）
      ====================================================================== */
-  A.route("/", () => {
+  A.route("/home", () => {
     const app = $("#app");
     if (A.home && typeof A.home.render === "function") {
       A.home.render(app);
@@ -183,7 +183,7 @@
     const app = $("#app");
     const units = A.data.units.slice().sort((a, b) => Number(a.id) - Number(b.id));
     app.innerHTML = `
-      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/" }, { label: A.L("学习", "Study") }])}
+      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/home" }, { label: A.L("学习", "Study") }])}
       <div class="page-head atlas-head">
         <h1>${A.L("按单元学习", "Study by Unit")}</h1>
         <div class="sub">${A.L("共 9 个单元 + Prologue · 每个小节按 SPICE 五个视角整理。", "9 units + Prologue · every topic is organized through five SPICE lenses.")}</div>
@@ -226,7 +226,7 @@
     const unitQs = A.idx.qByUnit.get(String(u.id)) || [];
     const firstUnread = ts.find((t) => !Store.isRead(t.id)) || ts[0];
     app.innerHTML = `
-      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/" }, { label: A.L("学习", "Study"), href: "#/study" }, { label: String(u.id) === "0" ? "Prologue" : "Unit " + u.id }])}
+      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/home" }, { label: A.L("学习", "Study"), href: "#/study" }, { label: String(u.id) === "0" ? "Prologue" : "Unit " + u.id }])}
       <section class="unit-hero" data-num="${esc(String(u.id))}" data-era="${eraOf(u.id)}">
         <div class="u-tag">${String(u.id) === "0" ? "PROLOGUE" : "UNIT " + esc(String(u.id))}</div>
         <h1>${esc(u.title || "")}</h1>
@@ -310,7 +310,7 @@
     const deepRaw = (A.deepOf(t) || "").trim();
 
     app.innerHTML = `
-      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/" }, { label: A.L("学习", "Study"), href: "#/study" },
+      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/home" }, { label: A.L("学习", "Study"), href: "#/study" },
         { label: String(t.unit) === "0" ? "Prologue" : "Unit " + t.unit, href: "#/unit/" + encodeURIComponent(t.unit) },
         { label: t.id }])}
       <article class="topic-article" data-era="${eraOf(t.unit)}">
@@ -504,7 +504,7 @@
     // 相关题目（题干/解析中提到该词条）
     const relQs = A.data.questions.filter((q) => (q.stem + " " + (q.stimulus || "")).toLowerCase().includes(String(t.en).toLowerCase())).slice(0, 6);
     app.innerHTML = `
-      ${breadcrumbs([{ label: "总览", href: "#/" }, { label: "词汇", href: "#/vocab" }, { label: t.en }])}
+      ${breadcrumbs([{ label: "总览", href: "#/home" }, { label: "词汇", href: "#/vocab" }, { label: t.en }])}
       <div class="term-head">
         <div class="t-en">${esc(t.en)}</div>
         ${A.EN() ? "" : `<div class="t-zh">${esc(t.zh || "")}</div>`}
@@ -562,7 +562,7 @@
     A.data.terms.forEach((t) => { const k = kindOf(t); if (kindCount[k] != null) kindCount[k] += 1; });
 
     app.innerHTML = `
-      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/" }, { label: A.L("词汇", "Vocabulary") }])}
+      ${breadcrumbs([{ label: A.L("总览", "Home"), href: "#/home" }, { label: A.L("词汇", "Vocabulary") }])}
       <div class="vocab-shell">
         <aside class="vocab-side">
           <div class="vs-title">
@@ -872,7 +872,7 @@
       </div>`;
     })();
     app.innerHTML = `
-      ${breadcrumbs([{ label: "总览", href: "#/" }, { label: "测试" }])}
+      ${breadcrumbs([{ label: "总览", href: "#/home" }, { label: "测试" }])}
       <div class="page-head">
         <div class="eyebrow">Practice</div>
         <h1>测试中心</h1>
@@ -1245,7 +1245,7 @@
     }).filter(Boolean).sort((a, b) => (b.meta.lastAt || 0) - (a.meta.lastAt || 0));
 
     app.innerHTML = `
-      ${breadcrumbs([{ label: "总览", href: "#/" }, { label: "错题集" }])}
+      ${breadcrumbs([{ label: "总览", href: "#/home" }, { label: "错题集" }])}
       <div class="page-head">
         <div class="eyebrow">Mistake Bank</div>
         <h1>错题集</h1>

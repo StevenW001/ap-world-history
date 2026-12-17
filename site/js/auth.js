@@ -41,6 +41,17 @@
     error: "",
     lastFocus: null,
   };
+  // 会话恢复是异步的：登录守卫、落地页和 boot 都等到这里完成后再决定
+  // 当前用户是否已登录，避免刷新时先闪一下登录弹窗。
+  let resolveReady;
+  let readyResolved = false;
+  const ready = new Promise((resolve) => { resolveReady = resolve; });
+
+  function authEvent(type, detail) {
+    try {
+      window.dispatchEvent(new CustomEvent("aph:auth", { detail: Object.assign({ type }, detail || {}) }));
+    } catch (_) { /* CustomEvent is always available in supported browsers. */ }
+  }
 
   function ensureLayer() {
     let layer = $("#authLayer");
@@ -321,6 +332,7 @@
 
   function closeAuth(force) {
     if (state.busy && !force) return;
+    const previousView = state.view;
     const layer = $("#authLayer");
     if (layer) layer.hidden = true;
     document.body.classList.remove("auth-lock");
@@ -337,6 +349,11 @@
     const target = state.user ? ($("[data-auth-menu]") || $("#authSlot .auth-trigger")) : state.lastFocus;
     if (target && document.contains(target) && typeof target.focus === "function") {
       try { target.focus({ preventScroll: true }); } catch (_) {}
+    }
+    if (previousView === "star") {
+      try {
+        window.dispatchEvent(new CustomEvent("aph:auth-closed", { detail: { view: "star" } }));
+      } catch (_) {}
     }
   }
 
@@ -464,6 +481,7 @@
     renderSlot();
     state.view = "star";
     renderLayer();
+    authEvent("login", { user });
   }
 
   async function submitLogin(username, password) {
@@ -574,6 +592,7 @@
       renderSlot();
       if (state.view) closeAuth(true);
       A.toast(T("已退出登录，期待下次见。", "Signed out. See you soon."));
+      authEvent("logout");
     } catch (err) {
       state.busy = false;
       A.toast(errorMessage(err));
@@ -713,6 +732,10 @@
       if (data && data.authenticated && data.user) state.user = data.user;
     } catch (_) { /* Static preview or offline: stay signed out; forms explain errors on submit. */ }
     renderSlot();
+    if (!readyResolved) {
+      readyResolved = true;
+      resolveReady();
+    }
   }
 
   function watchLang() {
@@ -736,7 +759,17 @@
     loadSession();
   }
 
-  A.auth = { open: openAuth, close: closeAuth, sync: renderSlot, getUser: () => state.user, API: { REPO_URL, ISSUES_URL } };
+  A.auth = {
+    open: openAuth,
+    close: closeAuth,
+    sync: renderSlot,
+    getUser: () => state.user,
+    isAuthed: () => !!state.user,
+    isReady: () => readyResolved,
+    isOpen: () => !!state.view || !!($("#authLayer") && !$("#authLayer").hidden),
+    ready,
+    API: { REPO_URL, ISSUES_URL },
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

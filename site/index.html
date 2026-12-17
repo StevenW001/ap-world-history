@@ -17,9 +17,10 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="css/style.css?v=20261215231914">
 <link rel="stylesheet" href="css/atlas.css?v=20261215231914">
-<link rel="stylesheet" href="css/home.css?v=20261216b">
-<link rel="stylesheet" href="css/auth.css?v=20261216c">
+<link rel="stylesheet" href="css/home.css?v=20261217a">
+<link rel="stylesheet" href="css/auth.css?v=20261216d">
 <link rel="stylesheet" href="css/responsive.css?v=20261216e">
+<link rel="stylesheet" href="css/landing.css?v=20261217f">
 </head>
 <body>
 <header class="topbar">
@@ -28,7 +29,7 @@
       <span class="brand-text"><b>AP History</b></span>
     </a>
     <nav class="nav">
-      <a href="#/" data-nav="home">总览</a>
+      <a href="#/home" data-nav="home">总览</a>
       <a href="#/study" data-nav="study">学习</a>
       <a href="#/vocab" data-nav="vocab">词汇</a>
       <a href="#/quiz" data-nav="quiz">测试</a>
@@ -69,6 +70,13 @@
   </div>
 </footer>
 
+<!-- 已登录后的公告入口：点开查看当前更新与全部历史公告 -->
+<button type="button" class="notice-fab" id="noticeBell" hidden aria-label="查看公告与更新日志" aria-haspopup="dialog" aria-expanded="false" title="公告与更新日志">
+  <span class="nf-emoji" aria-hidden="true">📣</span>
+  <span class="nf-dot" id="noticeDot" hidden aria-hidden="true"></span>
+  <span class="nf-label" aria-hidden="true">公告</span>
+</button>
+
 <!-- 词条抽屉 -->
 <div class="term-overlay" id="termOverlay" hidden>
   <div class="term-sheet" id="termSheet" role="dialog" aria-modal="true" aria-label="词条详情"></div>
@@ -86,15 +94,16 @@
 <script src="data/graphs.js?v=20261215231914"></script>
 <script src="data/frq.js?v=20261215231914"></script>
 <script src="js/i18n.js?v=20261215231914"></script>
-<script src="js/core.js?v=20261216c"></script>
+<script src="js/core.js?v=20261217a"></script>
 <script src="data/announcements.js?v=20261217a"></script>
 <script src="js/graph.js?v=20261215231914"></script>
-<script src="js/pages.js?v=20261216b"></script>
-<script src="js/home.js?v=20261216b"></script>
+<script src="js/pages.js?v=20261217a"></script>
+<script src="js/home.js?v=20261217a"></script>
 <script src="js/agreement.js?v=20261216b"></script>
-<script src="js/auth.js?v=20261216c"></script>
-<script src="js/frq.js?v=20261215231914"></script>
-<script src="js/boot.js?v=20261216b"></script>
+<script src="js/auth.js?v=20261217a"></script>
+<script src="js/frq.js?v=20261217a"></script>
+<script src="js/boot.js?v=20261217a"></script>
+<script src="js/landing.js?v=20261217c"></script>
 <script src="js/atlas.js?v=20261215231914"></script>
 </body>
 </html>

@@ -468,7 +468,11 @@
   let currentPath = "";
   function render() {
     const { path } = parseHash();
+    // 访问守卫：未登录时，除公共主页面 `/` 以外的路由都会被挡回主页面。
+    // routeGuard 由 landing.js 提供；返回 false 表示它已经处理了跳转。
+    if (window.APP && typeof window.APP.routeGuard === "function" && window.APP.routeGuard(path) === false) return;
     currentPath = path;
+    document.body.classList.toggle("is-landing", path === "/");
     let matched = null;
     for (const r of routes) {
       const m = path.match(r.re);
@@ -492,18 +496,21 @@
         app.innerHTML = `<div class="empty"><b>页面出错了</b>${esc(err.message || err)}</div>`;
       }
     } else {
-      app.innerHTML = `<div class="empty"><b>页面不存在</b>找不到这个地址。<br><br><a class="btn" href="#/">回到首页</a></div>`;
+      app.innerHTML = `<div class="empty"><b>页面不存在</b>找不到这个地址。<br><br><a class="btn" href="#/home">回到首页</a></div>`;
     }
     updateActiveNav(path);
     updateWrongBadge();
     translateDom(app);
     translateDom(document.getElementById("topbar") || document.body);
+    if (window.APP && typeof window.APP.afterRender === "function") {
+      try { window.APP.afterRender(path); } catch (err) { console.error(err); }
+    }
   }
   function updateActiveNav(path) {
     const set = (name) => {
       $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.nav === name));
     };
-    if (path === "/" || path === "") set("home");
+    if (path === "/home") set("home");
     else if (path.startsWith("/topic") || path.startsWith("/unit") || path === "/study") set("study");
     else if (path.startsWith("/vocab")) set("vocab");
     else if (path.startsWith("/quiz")) set("quiz");

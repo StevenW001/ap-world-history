@@ -44,13 +44,6 @@
     return A.EN() ? (e.nameEn || ERA_NAMES_EN[e.id] || e.name) : e.name;
   }
 
-  /* 公告数据支持 {zh, en} 双语对象；也兼容纯字符串。 */
-  function localized(value) {
-    if (!value) return "";
-    if (typeof value === "string") return value;
-    return A.EN() ? (value.en || value.zh || "") : (value.zh || value.en || "");
-  }
-
   /* 彩色编号的单元速览：首页和学习页共用。 */
   function unitDirectoryHTML() {
     const units = A.data.units.slice().sort((a, b) => Number(a.id) - Number(b.id));
@@ -73,42 +66,6 @@
       </div>
       <div class="ud-grid">${items}</div>
     </nav>`;
-  }
-
-  function noticeCardHTML(n, isLatest) {
-    const items = Array.isArray(n.items) ? n.items : [];
-    return `<article class="notice-card${isLatest ? " is-latest" : ""}">
-      <div class="notice-meta">
-        <span class="notice-tag">${esc(localized(n.tag))}</span>
-        ${n.version ? `<span class="notice-ver">${esc(n.version)}</span>` : ""}
-        <time datetime="${esc(n.date || "")}">${esc(n.date || "")}</time>
-        ${isLatest ? `<span class="notice-new">${A.L("最新", "NEW")}</span>` : ""}
-      </div>
-      <h3>${esc(localized(n.title))}</h3>
-      ${n.intro ? `<p class="notice-intro">${esc(localized(n.intro))}</p>` : ""}
-      <ul class="notice-list">${items.map((it) => `<li>${esc(localized(it))}</li>`).join("")}</ul>
-    </article>`;
-  }
-
-  function noticeboardHTML() {
-    const list = Array.isArray(A.announcements) ? A.announcements.filter(Boolean) : [];
-    if (!list.length) return "";
-    const latest = list[0];
-    const archive = list.slice(1);
-    return `<section class="prem-section prem-notice" id="home-notice" aria-labelledby="noticeTitle">
-      <header class="prem-sec-head" data-reveal>
-        <div>
-          <span class="prem-kicker"><i>01</i> ${A.L("公告栏", "THE NOTICEBOARD")}</span>
-          <h2 id="noticeTitle">${A.L("更新了什么？", "What’s new?")}</h2>
-          <p>${A.L("每次更新都会在这里逐条写明具体改动。最新公告置顶，往期公告可展开回看。", "Every release is logged here with the exact changes. The latest notice is pinned above; earlier ones can be expanded.")}</p>
-        </div>
-        <span class="prem-sec-aside">${A.L(`共 ${list.length} 条公告`, `${list.length} notices`)}</span>
-      </header>
-      <div class="notice-board" data-reveal>
-        ${noticeCardHTML(latest, true)}
-        ${archive.length ? `<details class="notice-archive"><summary><span>${A.L("往期公告", "Previous notices")}</span><em>${archive.length}</em><i aria-hidden="true">⌄</i></summary><div class="notice-archive-list">${archive.map((n) => noticeCardHTML(n, false)).join("")}</div></details>` : ""}
-      </div>
-    </section>`;
   }
 
   function unitCard(u, index) {
@@ -276,12 +233,10 @@
         <span class="psb-meta">${A.L("按 AMSCO 教材单元编排", "Organized by AMSCO units")}</span>
       </div>
 
-      ${noticeboardHTML()}
-
       <section class="prem-section prem-course" id="home-course" aria-labelledby="courseTitle">
         <header class="prem-sec-head" data-reveal>
           <div>
-            <span class="prem-kicker"><i>02</i> THE JOURNEY</span>
+            <span class="prem-kicker"><i>01</i> THE JOURNEY</span>
             <h2 id="courseTitle">${A.L("十个单元，一条时间轴", "Ten units. One timeline.")}</h2>
             <p>${A.L("从青铜时代的序章，到全球化进行时的当下。先在上方彩色目录里点选任意单元直达，或沿时间轴逐章浏览——每个单元都有专属的色族与清晰编号。", "From the Bronze Age prologue to globalization in the present. Jump straight to any unit in the colour-coded directory above, or scroll through the timeline — every unit has its own colour and clear number.")}</p>
           </div>
@@ -295,7 +250,7 @@
         <div class="prem-spice-panel">
           <header class="prem-sec-head light" data-reveal>
             <div>
-              <span class="prem-kicker"><i>03</i> THE LENS</span>
+              <span class="prem-kicker"><i>02</i> THE LENS</span>
               <h2 id="spiceTitle">${A.L("用五种目光，读懂一个时代", "Five lenses. One era.")}</h2>
               <p>${A.L("每个小节都沿着 SPICE 五个视角展开：社会、政治、环境互动、文化与经济。把散落的事件放回它们的结构里，历史就会变得清晰。", "Every topic unfolds through SPICE: Social, Political, Interaction, Cultural and Economic. Put events back into their structures, and history comes into focus.")}</p>
             </div>
@@ -309,7 +264,7 @@
       <section class="prem-section prem-toolkit" aria-labelledby="toolkitTitle">
         <header class="prem-sec-head" data-reveal>
           <div>
-            <span class="prem-kicker"><i>04</i> THE INSTRUMENTS</span>
+              <span class="prem-kicker"><i>03</i> THE INSTRUMENTS</span>
             <h2 id="toolkitTitle">${A.L("你的学习装备", "Your study instruments")}</h2>
             <p>${A.L("读懂，记住，练会。一套为这场长途旅行准备的工具，全部免费开放。", "Read it, remember it, practice it. A complete kit for the journey — all free to use.")}</p>
           </div>

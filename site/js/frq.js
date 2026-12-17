@@ -81,7 +81,7 @@
     const saved = ansMap[s.id] || {};
     const st = s.stimulus;
     app.innerHTML = `
-      ${breadcrumbs([{ label: "总览", href: "#/" }, { label: "问答", href: "#/frq" }, { label: A.L("SAQ · " + s.titleZh, "SAQ · " + s.title) }])}
+      ${breadcrumbs([{ label: "总览", href: "#/home" }, { label: "问答", href: "#/frq" }, { label: A.L("SAQ · " + s.titleZh, "SAQ · " + s.title) }])}
       <div class="page-head frq-head">
         <div class="eyebrow">SHORT ANSWER QUESTION · ${esc(s.year)} ${esc(String(s.set || "").replace("set", "Set "))}</div>
         <h1>${esc(s.title)}</h1>
@@ -179,7 +179,7 @@
     const saved = ansMap[b.id] || { essay: "" };
     const rub = b.rubric || {};
     app.innerHTML = `
-      ${breadcrumbs([{ label: "总览", href: "#/" }, { label: "问答", href: "#/frq" }, { label: A.L("DBQ · " + b.titleZh, "DBQ · " + b.title) }])}
+      ${breadcrumbs([{ label: "总览", href: "#/home" }, { label: "问答", href: "#/frq" }, { label: A.L("DBQ · " + b.titleZh, "DBQ · " + b.title) }])}
       <div class="page-head frq-head">
         <div class="eyebrow">DOCUMENT-BASED QUESTION · ${esc(b.year)} ${esc(String(b.set || "").replace("set", "Set "))}</div>
         <h1>${esc(b.title)}</h1>
@@ -280,7 +280,7 @@
     const doneMap = Store.get("frqDone", {}) || {};
     const doneCount = list.filter((x) => doneMap[x.id]).length;
     app.innerHTML = `
-      ${breadcrumbs([{ label: "总览", href: "#/" }, { label: "问答" }])}
+      ${breadcrumbs([{ label: "总览", href: "#/home" }, { label: "问答" }])}
       <div class="page-head">
         <div class="eyebrow">SAQ &amp; DBQ</div>
         <h1>问答训练</h1>

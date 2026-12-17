@@ -5,10 +5,48 @@
    1. 在数组最前面（index 0）新增一个对象，最新一条会自动显示为「最新公告」；
    2. date 用 YYYY-MM-DD，version 用 v主版本.次版本；
    3. 每条公告的 items 逐项写清「具体改了什么」，中英文各一份；
-   4. 首页公告栏会自动把除 index 0 以外的公告收进可折叠的「往期公告」。
+   4. 登录后的学习台右下角有 📣 公告入口；最新公告更新后，每个账号下一次
+      进入学习台会自动弹出一次「本次更新」说明，点 📣 可回看全部历史公告。
+   5. 落地页的「更新日志」也会直接读取这里的全部公告，无需另写一份。
    ========================================================================== */
 window.APP = window.APP || {};
 window.APP.announcements = [
+  {
+    id: "2026-12-17-landing-gate-notices",
+    date: "2026-12-17",
+    version: "v1.3",
+    tag: { zh: "重要更新", en: "Major update" },
+    title: {
+      zh: "全新门面、登录门禁与公告系统上线",
+      en: "A new front door, sign-in gating, and a proper notice system"
+    },
+    intro: {
+      zh: "这一版重新设计了「进入网站的第一眼」，也让你的学习台更像一个只属于登录学习者的小空间。",
+      en: "This release reimagines your first look at the site and turns the study desk into a space that belongs to signed-in learners."
+    },
+    items: [
+      {
+        zh: "全新主页面（登录前门面）：深色时间星图 Hero、八百年宣言、五卷时代卡片，以及「关于我们」「网站介绍」「更新日志」三个小入口——不用跳页，点开就能在原地阅读。支持中英文切换与手机、iPad、安卓平板。",
+        en: "A new front page: a dark chronometer hero, an eight-century manifesto, five era cards, and three small entries — About us, About the site and Changelog — that open in place without leaving the page. Fully bilingual and laid out for phones, iPads and Android tablets."
+      },
+      {
+        zh: "登录门禁：总览、学习、词汇、测试、问答、错题集现在都面向已登录用户开放。未登录时打开任意学习页面，会先回到全新主页面并弹出登录 / 注册窗口；登录并关闭 Star 提示后，会自动回到你原本想去的页面。退出登录会清掉会话并回到主页面。",
+        en: "Sign-in is now required: Home, Study, Vocabulary, Practice, SAQ/DBQ and Mistake Bank are for signed-in learners. Opening any study page while signed out takes you to the new front page with the sign-in / register dialog; after signing in and closing the Star note you land on the page you originally asked for. Signing out clears the session and returns you to the front page."
+      },
+      {
+        zh: "应用内公告：原首页的公告栏收起，改为登录后学习台右下角的 📣 悬浮公告按钮；有未读更新时会亮起小红点。点开可以看最新公告和全部历史更新，也可以从主页面「更新日志」或页脚入口查看。",
+        en: "In-app notices: the old noticeboard on Home has been replaced by a floating 📣 button in the bottom-right corner of your signed-in study desk, with a red dot when there is something unread. Tap it to read the latest announcement and the full archive; the Changelog entry on the front page and the footer open the same archive."
+      },
+      {
+        zh: "更新后首次进入弹窗：每次发布新版本，你的账号第一次进入学习台时会自动弹出 📣 更新说明，逐条列出这次具体改了什么；点「知道了，继续学习」即完成阅读。之后不会再重复打扰，直到下一次更新。已读状态按账号保存在当前浏览器。",
+        en: "First-visit update popup: after each new release, your account sees a 📣 update note the first time you enter the study desk, listing exactly what changed. Choose “Got it, let’s study” to mark it read; it will not appear again until the next update. Read state is stored per account in this browser."
+      },
+      {
+        zh: "原有内容与手机 / 平板适配全部保留：10 个单元与 74 节笔记、1,735 个词条、875 道选择题、28 道 SAQ 与 7 道 DBQ，以及学习进度、错题本和四套主题；词汇搜索、章节导航与弹窗也都适配小屏。",
+        en: "Everything you already had stays: ten units and 74 topics, 1,735 terms, 875 multiple-choice questions, 28 SAQs and 7 DBQs, plus local progress, the Mistake Bank and four themes. Vocabulary search, chapter navigation and dialogs all remain phone- and tablet-friendly."
+      }
+    ]
+  },
   {
     id: "2026-12-17-mobile-tablet-units",
     date: "2026-12-17",
