@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>管理后台 · AP History</title>
+<meta name="theme-color" content="#172431">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<script>
+  try {
+    var t = JSON.parse(localStorage.getItem("aph.v1.theme") || '"paper"');
+    document.documentElement.dataset.theme = ["dark", "ocean", "olive"].indexOf(t) >= 0 ? t : "paper";
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="css/style.css?v=20261215231914">
+<link rel="stylesheet" href="css/admin.css?v=20261217a">
+</head>
+<body class="admin-body">
+<header class="admin-topbar">
+  <div class="admin-topbar-inner">
+    <a class="admin-brand" href="index.html#/home">
+      <span class="brand-mark">A</span>
+      <span class="admin-brand-text"><b>AP History</b><i>ADMIN CONSOLE</i></span>
+    </a>
+    <div class="admin-top-actions">
+      <a class="admin-top-link" href="index.html#/community">社区</a>
+      <a class="admin-top-link" href="index.html#/home">学习台</a>
+      <button type="button" class="admin-top-link admin-logout" id="adminLogout">退出登录</button>
+    </div>
+  </div>
+</header>
+
+<main id="adminRoot" class="admin-root">
+  <div class="admin-loading" role="status">
+    <div class="admin-loading-orb"></div>
+    <p>正在打开管理后台…</p>
+  </div>
+</main>
+
+<footer class="admin-footer">
+  <span>AP History · 管理后台</span>
+  <span>仅管理员账号可访问 · 账号密码以单向哈希保存，后台无法查看或还原</span>
+</footer>
+
+<script src="js/admin.js?v=20261217a"></script>
+</body>
+</html>

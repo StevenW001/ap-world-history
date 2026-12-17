@@ -157,7 +157,7 @@
       { no: "02", title: T("历史词汇", "Glossary"), text: T("中英对照的一千七百余个词条。正文里遇到不熟悉的词，点一下就能看释义、背景与相关小节，也可以进入闪卡模式自测。", "More than 1,700 bilingual entries. Tap an unfamiliar term in the reading for definitions and context, or switch to flashcards to test yourself."), meta: `${A.fmt(terms)} ${T("个词条", "TERMS")}` },
       { no: "03", title: T("测试与错题", "Quizzes & mistakes"), text: T("八百余道选择题，支持按小节、单元、整卷或自定义范围组卷。每道题带中英双语解析，做错的题会自动收进错题集。", "Over 800 multiple-choice questions by topic, unit, full exam, or custom range. Every question has bilingual explanations and mistakes are collected automatically."), meta: `${questions} ${T("道选择题", "QUESTIONS")}` },
       { no: "04", title: T("SAQ / DBQ 训练", "SAQ / DBQ practice"), text: T("自由作答题按单元练习。用英文写下答案后提交，系统会标出你写到的参考答案要点，并列出可以补充的关键词。", "Free-response practice organized by unit. Write your answer in English, submit, and see which scoring points you hit and which key terms to add."), meta: `28 SAQ · 7 DBQ` },
-      { no: "05", title: T("关系图谱", "Knowledge graph"), text: T("把 1200 年以来的关键人物、事件与帝国连成一张网。拖动、缩放、点击节点，看看它们如何彼此影响、结盟或冲突。", "A network of people, events, and empires since 1200. Drag, zoom, and tap a node to see how they influenced, allied with, or clashed against one another."), meta: `319 ${T("个节点", "NODES")} · 391 ${T("条关系", "LINKS")}` },
+      { no: "05", title: T("关系图谱", "Knowledge graph"), text: T("把 1200 年以来的关键人物、事件与帝国连成一张网。拖动、缩放、点击节点，看看它们如何彼此影响、结盟或冲突。", "A network of people, events, and empires since 1200. Drag, zoom, and tap a node to see how they influenced, allied with, or clashed against one another."), meta: `319 ${T("个节点", "NODES")} · 471 ${T("条关系", "LINKS")}` },
       { no: "06", title: T("学习台与公告", "Study desk & updates"), text: T("登录后拥有自己的学习台。每次更新的内容都会写进公告，首次进入新版本会看到摘要，右下角 📣 随时可以回看全部历史更新。", "Sign in to your own study desk. Every release is documented in the announcements; first entry after an update shows a summary, and 📣 keeps the full history one tap away."), meta: T("免费账号 · 本地进度", "FREE ACCOUNT · LOCAL PROGRESS") },
     ];
     return `<div class="folio-page folio-intro">
@@ -276,6 +276,7 @@
     folioLastFocus = null;
     if (folioHideTimer) clearTimeout(folioHideTimer);
     folioHideTimer = setTimeout(() => { layer.hidden = true; folioHideTimer = null; }, 230);
+    try { window.dispatchEvent(new CustomEvent("aph:folio-closed")); } catch (_) {}
   }
 
   function onDocumentKeydown(e) {
@@ -665,11 +666,14 @@
     if (path === "/") {
       if (noticeEntryTimer) { clearTimeout(noticeEntryTimer); noticeEntryTimer = null; }
       syncNoticeBell();
-      return;
+    } else {
+      cleanupLanding();
+      syncNoticeBell();
+      if (authed()) scheduleNoticeEntry(180);
     }
-    cleanupLanding();
-    syncNoticeBell();
-    if (authed()) scheduleNoticeEntry(180);
+    try { if (A.activity && A.activity.afterRender) A.activity.afterRender(path); } catch (e) { console.error(e); }
+    try { if (A.community && A.community.afterRender) A.community.afterRender(path); } catch (e) { console.error(e); }
+    try { if (A.admin && A.admin.afterRender) A.admin.afterRender(path); } catch (e) { console.error(e); }
   };
 
   A.route("/", function (app) {

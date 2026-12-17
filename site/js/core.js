@@ -319,6 +319,7 @@
     "cause": "导致", "effect": "影响", "result": "结果", "part-of": "属于",
     "trade": "贸易", "conflict": "冲突", "alliance": "结盟", "influence": "思想影响",
     "migration": "迁徙", "technology": "技术传播", "religion": "宗教传播", "reform": "改革",
+    "continuity": "延续",
   };
   const TYPE_EN = {
     person: "People", event: "Events", empire: "Empires", state: "States", place: "Places",
@@ -328,6 +329,7 @@
     "cause": "caused", "effect": "affected", "result": "resulted in", "part-of": "part of",
     "trade": "traded with", "conflict": "conflict with", "alliance": "allied with", "influence": "influenced",
     "migration": "migration", "technology": "spread technology to", "religion": "spread religion to", "reform": "reformed",
+    "continuity": "continued into",
   };
   const kindOf = (t) => (t && t.kind) || "term";
   const kindLabel = (k) => (EN() ? (KIND_EN[k] || k) : (KIND_ZH[k] || k));
@@ -473,6 +475,9 @@
     if (window.APP && typeof window.APP.routeGuard === "function" && window.APP.routeGuard(path) === false) return;
     currentPath = path;
     document.body.classList.toggle("is-landing", path === "/");
+    // 管理后台是独立的静态页面（不加载整套 SPA 脚本），从账号菜单的 #/admin 进入时在此跳转。
+    // 未登录访问会先被上面的 routeGuard 挡回主页面并打开登录框。
+    if (path === "/admin") { window.location.replace("admin.html"); return; }
     let matched = null;
     for (const r of routes) {
       const m = path.match(r.re);
@@ -516,6 +521,7 @@
     else if (path.startsWith("/quiz")) set("quiz");
     else if (path.startsWith("/wrong")) set("wrong");
     else if (path.startsWith("/frq") || path.startsWith("/saq") || path.startsWith("/dbq")) set("frq");
+    else if (path.startsWith("/community")) set("community");
   }
   function updateWrongBadge() {
     const el = $("#wrongBadge");

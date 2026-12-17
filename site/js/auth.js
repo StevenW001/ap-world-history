@@ -80,6 +80,7 @@
     if (state.user) {
       const name = String(state.user.username || "learner");
       const initial = Array.from(name)[0].toUpperCase();
+      const isAdmin = state.user.role === "admin";
       slot.innerHTML = `<div class="auth-slot-inner">
         <button type="button" class="auth-trigger auth-user-btn" data-auth-menu aria-haspopup="menu" aria-expanded="false" title="${T("账户菜单", "Account menu")}">
           <span class="auth-avatar" aria-hidden="true">${esc(initial)}</span><span class="auth-name">${esc(name)}</span><span class="caret">▾</span>
@@ -90,6 +91,7 @@
             <div><b>${esc(name)}</b><small>${T("已登录 · 专注学习中", "Signed in · keep learning")}</small></div>
           </div>
           <button type="button" role="menuitem" data-auth-account>${ICON.user}<span>${T("账户与协议", "Account & terms")}</span></button>
+          ${isAdmin ? `<a class="auth-admin-link" role="menuitem" href="#/admin" data-auth-admin>${ICON.shield}<span>${T("🛡 管理后台", "🛡 Admin desk")}</span></a>` : ""}
           <a role="menuitem" href="${ISSUES_URL}" target="_blank" rel="noopener">${ICON.chat}<span>${T("💬 反馈与建议", "💬 Feedback")}</span></a>
           <a role="menuitem" href="${REPO_URL}" target="_blank" rel="noopener">${ICON.star}<span>${T("⭐ 给项目点 Star", "⭐ Star this project")}</span></a>
           <button type="button" role="menuitem" data-auth-logout>${ICON.logout}<span>${T("退出登录", "Sign out")}</span></button>
@@ -261,6 +263,7 @@
     if (!state.user) return formHTML("login");
     const name = state.user.username || "";
     const initial = Array.from(name)[0].toUpperCase();
+    const isAdmin = state.user.role === "admin";
     return `<div class="auth-dialog auth-dialog--wide auth-dialog--account" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <div class="auth-main">
         <button type="button" class="auth-close" data-auth-close aria-label="${T("关闭", "Close")}">${ICON.close}</button>
@@ -269,7 +272,7 @@
         <div class="account-card">
           <span class="account-avatar">${esc(initial)}</span>
           <div class="account-id"><b>${esc(name)}</b><span>@${esc(name)} · ${T("加入于", "Joined")} ${esc(fmtDate(state.user.createdAt))}</span></div>
-          <span class="account-badge">${T("已登录", "Signed in")}</span>
+          <span class="account-badge${isAdmin ? " account-badge--admin" : ""}">${isAdmin ? T("管理员", "Admin") : T("已登录", "Signed in")}</span>
         </div>
         <div class="account-grid">
           <div class="account-fact"><span>${T("协议版本", "Agreement")}</span><b>v${esc(String(state.user.agreementVersion || AGREEMENT.version))} · ${T("已阅读并同意", "Read & accepted")}</b></div>
@@ -277,6 +280,7 @@
           <div class="account-fact"><span>${T("账号用途", "Account use")}</span><b>${T("登录与同意记录", "Sign-in & agreement record")}</b></div>
         </div>
         <div class="account-actions">
+          ${isAdmin ? `<a class="account-link account-link-admin" href="#/admin" data-auth-admin>${ICON.shield}<span>${T("🛡 进入管理后台 · 账号与访问统计", "🛡 Open admin desk · accounts & traffic")}</span></a>` : ""}
           <button type="button" class="account-link" data-auth-legal>${ICON.shield}<span>${T("查看完整《使用协议与隐私说明》", "Read the full Terms & Privacy")}</span></button>
           <a class="account-link" href="${ISSUES_URL}" target="_blank" rel="noopener">${ICON.chat}<span>${T("💬 去仓库留言反馈", "💬 Leave feedback in the repo")}</span></a>
           <a class="account-link" href="${REPO_URL}" target="_blank" rel="noopener">${ICON.star}<span>${T("⭐ 给项目点一颗 Star", "⭐ Star this project")}</span></a>
@@ -431,6 +435,7 @@
   function errorMessage(err) {
     const code = (err && (err.code || err.message)) || "";
     switch (code) {
+      case "ACCOUNT_BANNED": return T("这个账号已被管理员封禁，暂时无法登录或使用社区。如有疑问，请通过 GitHub Issues 联系我们。", "This account has been suspended by the administrator and cannot sign in or use the community right now.");
       case "INVALID_CREDENTIALS": return T("用户名或密码不正确，请重新输入。", "That username or password doesn't look right. Please try again.");
       case "USERNAME_TAKEN": return T("这个用户名已经被注册了，换一个试试。", "That username is already taken — try another one.");
       case "RATE_LIMITED": return T("尝试次数有点多，请稍等一会儿再试。", "Too many attempts. Please wait a little and try again.");
@@ -710,6 +715,10 @@
       openAuth("account");
       return;
     }
+    if (target.closest("[data-auth-admin]")) {
+      closeAuthMenu();
+      return;
+    }
     if (target.closest("[data-auth-logout]")) {
       e.preventDefault();
       doLogout();
@@ -765,6 +774,7 @@
     sync: renderSlot,
     getUser: () => state.user,
     isAuthed: () => !!state.user,
+    isAdmin: () => !!(state.user && state.user.role === "admin"),
     isReady: () => readyResolved,
     isOpen: () => !!state.view || !!($("#authLayer") && !$("#authLayer").hidden),
     ready,

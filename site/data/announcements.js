@@ -12,6 +12,50 @@
 window.APP = window.APP || {};
 window.APP.announcements = [
   {
+    id: "2026-12-17-unit-map-graph-search-admin-community",
+    date: "2026-12-17",
+    version: "v1.4",
+    tag: { zh: "重要更新", en: "Major update" },
+    title: {
+      zh: "单元地图升级、关系网补全与检索、管理员后台、社区上线",
+      en: "A bolder unit map, a connected searchable atlas, an admin desk, and the Community"
+    },
+    intro: {
+      zh: "这一版把「找得到、看得懂、能交流」一次补齐：单元导航在总览和学习页都变得更大更醒目，关系网打通了十个单元，并新增搜索、管理后台和社区。",
+      en: "This release makes things easier to find, understand and discuss: the unit map is now bigger on both Home and Study, the relationship atlas connects all ten units and is searchable, and there is a new admin desk and Community."
+    },
+    items: [
+      {
+        zh: "单元显示再升级：「总览」和「按单元学习」页顶部都有一张「单元导航」大图——序章横幅 + 01–09 的大号色块编号、中英文名称、年代和已读进度条；手机上改为两列大卡片，不再挤成小字。总览里的单元卡片也同步放大编号徽章与标题。",
+        en: "A much bolder unit map: both Home and Study now open with a full Unit Map — the Prologue banner plus large colour-numbered tiles for Units 01–09 with bilingual titles, dates and a read-progress bar. On phones the map uses two spacious columns instead of tiny labels, and the Home unit cards also have larger number badges and titles."
+      },
+      {
+        zh: "关系网补全：原本 10 个单元各自成孤岛、只有 2 个跨单元连接；现在补充了 81 条跨时代、跨主题的文明连续性与交流关联，并保留每个单元内部的关系，导读、图例和「319 个节点 · 471 条关系」统计已更新。",
+        en: "The atlas is now truly connected: previously the ten units were ten islands with only two links between them. We added 81 cross-era, cross-theme links for continuity and exchange while keeping every in-unit relationship, and updated the guide, legend and counts."
+      },
+      {
+        zh: "关系网搜索：在学习页的关系图上方新增搜索框，输入中文或英文关键词（例如「丝绸之路」「工业革命」「Mongol」）即可列出相关节点；点击结果会自动定位、并高亮该节点的所有直接关联，点击画布空白处恢复全图。",
+        en: "Atlas search: a new search box sits above the relationship graph on Study. Type a Chinese or English keyword — Silk Road, industrial revolution, Mongol — to see matching nodes. Pick one to focus the graph on it and highlight every direct connection; click empty canvas to return to the full atlas."
+      },
+      {
+        zh: "管理员后台：账号 Administrator 现在拥有专属 /admin 页面（仅管理员可进入，其他账号会被拒绝），可查看注册账号列表、每个账号的注册时间与最近登录、每天的访问次数、浏览页数和访问时段，以及全站访问量、独立访客、平均每次使用时长、社区内容统计；还可以封禁 / 解封账号。其他账号的密码无法查看（只保存不可逆哈希），管理员也不能封禁自己。",
+        en: "The Admin Desk: the Administrator account now has a private /admin page that only admins can open. It shows the account list with sign-up and last-login times, each account’s daily visits, pages viewed and active time windows, plus site-wide page views, unique visitors, average time per visit and Community totals. Admins can also ban and unban accounts. Passwords remain unviewable (only irreversible hashes are stored), and admins cannot ban themselves."
+      },
+      {
+        zh: "社区上线：新增「社区」导航。所有登录学习者都可以发帖、评论，分为「实名区」和「匿名区」；匿名帖不会向其他同学展示账号名，管理员为维护秩序可以查看对应的实际账号并处理违规内容。第一次进入社区会弹出文明公约，确认已知晓后才能发帖。管理员可以删除帖子与评论、封禁违规账号。",
+        en: "Community is live: a new Community tab is open to every signed-in learner for posts and comments, in a real-name area and an anonymous area. Anonymous posts hide the author from other learners; the administrator can see the underlying account for moderation and remove content that breaks the rules. First-time visitors see a short civility pledge and must acknowledge it before posting. Admins can remove posts and comments and ban accounts that break the rules."
+      },
+      {
+        zh: "访问与时长记录：登录后自动统计每次进入网站的访问、浏览了哪些页面、以及在前台停留的活跃时长；关闭页面或离开一段时间会结束本次访问。数据用于管理员后台的访问次数、每日访问时间与平均使用时长。学习进度仍然只保存在你自己的浏览器里。",
+        en: "Visits and time on site: after sign-in the site now records each visit, the pages you view and the active foreground time you spend here; closing the page or stepping away ends the visit. Admins see visit counts, daily usage and average session length. Study progress still lives only in your own browser."
+      },
+      {
+        zh: "公告与首次进入提示：新版本发布后，学习台右下角的 📣 会亮起红点；该账号下一次进入时仍会自动弹出本次更新说明，点「知道了，继续学习」即可。主页面「更新日志」、页脚和后台入口都能回看接下来的全部更新。",
+        en: "Notices stay up to date: after each release, the 📣 button in the corner of the study desk shows a red dot and the first visit for each account shows the new update notes. Choose “Got it, let’s study” to continue. Changelog on the front page, the footer and the bell all open the same archive."
+      }
+    ]
+  },
+  {
     id: "2026-12-17-landing-gate-notices",
     date: "2026-12-17",
     version: "v1.3",

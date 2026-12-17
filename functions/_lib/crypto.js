@@ -112,6 +112,7 @@ export function publicUser(row) {
   return {
     id: row.id,
     username: row.username,
+    role: row.role === "admin" ? "admin" : "user",
     agreementVersion: Number(row.agreement_version || 0),
     createdAt: Number(row.created_at || 0),
   };

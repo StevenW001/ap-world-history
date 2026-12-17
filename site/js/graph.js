@@ -16,6 +16,15 @@
   const FALLBACK = "#6b7264";
 
   function colorOf(type) { return TYPE_COLOR[type] || FALLBACK; }
+  function unitOf(n) {
+    const m = /^u(\d+)-/.exec(String((n && n.id) || ""));
+    return m ? m[1] : "";
+  }
+  function unitLabel(n) {
+    const u = unitOf(n);
+    if (u === "") return "";
+    return u === "0" ? T("序章", "Prologue") : T("Unit " + u, "Unit " + u);
+  }
 
   function computeDegree(nodes, edges) {
     const deg = new Map(nodes.map((n) => [n.id, 0]));
@@ -61,6 +70,16 @@
     shell.className = "graph-shell";
     const types = Array.from(new Set(nodes.map((n) => n.type))).filter(Boolean);
     shell.innerHTML = `
+      <div class="graph-search-wrap">
+        <label class="graph-search">
+          <span class="gs-ico" aria-hidden="true">⌕</span>
+          <input class="graph-search-input" type="search" autocomplete="off" spellcheck="false"
+            placeholder="${T("查找人物、事件或概念，查看它的关联…", "Find a person, event or concept and explore its links…")}"
+            aria-label="${T("查找关系网络节点", "Search nodes in the relationship network")}" aria-expanded="false">
+          <button type="button" class="graph-search-clear" data-g="clear-search" title="${T("清空搜索", "Clear search")}" aria-label="${T("清空搜索", "Clear search")}">×</button>
+        </label>
+        <div class="graph-suggest" role="listbox" hidden></div>
+      </div>
       <div class="graph-toolbar">
         <div class="graph-legend">
           ${types.map((t) => `<span class="gl-item"><i style="background:${nodeColor(t)}"></i>${esc(typeLabel(t))}</span>`).join("")}
@@ -75,7 +94,7 @@
       <div class="graph-stage">
         <canvas class="graph-canvas"></canvas>
         <div class="graph-side" hidden></div>
-        <div class="graph-tip">${T("拖动节点或空白处移动 · 滚轮缩放 · 点击节点查看关系", "Drag nodes or empty space · scroll to zoom · click a node for relations")}</div>
+        <div class="graph-tip">${T("拖动节点或空白处移动 · 滚轮缩放 · 点击节点查看关系 · 虚线为跨单元关联", "Drag nodes or empty space · scroll to zoom · click a node for relations · dashed lines bridge units")}</div>
       </div>`;
     container.innerHTML = "";
     container.appendChild(shell);
@@ -84,6 +103,13 @@
     const side = shell.querySelector(".graph-side");
     const ctx = canvas.getContext("2d");
     const tip = shell.querySelector(".graph-tip");
+    const searchInput = shell.querySelector(".graph-search-input");
+    const searchWrap = shell.querySelector(".graph-search-wrap");
+    const suggest = shell.querySelector(".graph-suggest");
+    const searchClear = shell.querySelector(".graph-search-clear");
+    let searchResults = [];
+    let searchIndex = -1;
+    let searchActive = null;
 
     function graphCS() {
       // 优先读取所在图谱区域（.graph-section）上的 --g-* 变量；没有则回退到全局主题
@@ -209,15 +235,23 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
       const hi = selected ? neighborsOf(selected.id) : null;
+      // At full-network scale, label only the most connected hubs. Showing all
+      // 300+ names at once turns the map into overlapping text; selecting or
+      // searching reveals the chosen node and every direct neighbour instead.
+      const topLabelIds = new Set(
+        nodes.slice().sort((a, b) => (deg.get(b.id) || 0) - (deg.get(a.id) || 0)).slice(0, 32).map((n) => n.id)
+      );
 
       // 边
       validEdges.forEach((e) => {
         const a = byId.get(e.from), b = byId.get(e.to);
         const p1 = toScreen(a), p2 = toScreen(b);
         const active = hi && (hi.has(a.id) || hi.has(b.id) || a.id === selected.id || b.id === selected.id);
+        const bridge = !!e.bridge;
         ctx.strokeStyle = active ? C.accent : C.edge;
-        ctx.globalAlpha = active ? 0.95 : 0.62;
-        ctx.lineWidth = active ? 2 : 1.15;
+        ctx.globalAlpha = active ? 0.95 : (selected ? 0.10 : (bridge ? 0.55 : 0.42));
+        ctx.lineWidth = active ? 2 : (bridge ? 1.35 : 1.05);
+        ctx.setLineDash(bridge && !active ? [4, 3] : []);
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
@@ -238,15 +272,23 @@
         }
         ctx.globalAlpha = 1;
       });
+      ctx.setLineDash([]);
 
-      // 节点
-      nodes.forEach((n) => {
+      // 节点：选中时把直接关联的邻居与中心点放到最后绘制，避免被其他圆点盖住。
+      const orderedNodes = selected
+        ? nodes.slice().sort((a, b) => {
+            const rank = (x) => (x.id === selected.id ? 2 : (hi && hi.has(x.id) ? 1 : 0));
+            return rank(a) - rank(b) || (deg.get(b.id) || 0) - (deg.get(a.id) || 0);
+          })
+        : nodes;
+      const labelBoxes = [];
+      orderedNodes.forEach((n) => {
         const p = toScreen(n);
         const r = n.r * Math.max(0.65, Math.min(1.6, view.s));
         const isSel = selected && selected.id === n.id;
         const isHover = hover && hover.id === n.id;
         const inHi = !hi || hi.has(n.id) || (selected && selected.id === n.id);
-        ctx.globalAlpha = !selected ? 1 : (inHi ? 1 : 0.32);
+        ctx.globalAlpha = !selected ? 1 : (inHi ? 1 : 0.22);
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + (isSel ? 4 : isHover ? 2 : 0), 0, Math.PI * 2);
         ctx.fillStyle = nodeColor(n.type);
@@ -261,20 +303,27 @@
           ctx.stroke();
         }
         const dd = deg.get(n.id) || 0;
-        const showLabel = isSel || isHover || view.s > 0.62 || nodes.length <= 26 ||
-          (nodes.length <= 70 && dd >= 4);
+        const showLabel = isSel || isHover || (selected
+          ? !!(hi && hi.has(n.id))
+          : (nodes.length <= 26 || (nodes.length <= 70 && dd >= 4) || topLabelIds.has(n.id) || view.s > 1.05));
         if (showLabel) {
           const label = String(EN() ? (n.en || n.label || "") : (n.label || n.en || ""));
           const fs = isSel || isHover ? 13 : 13;
           ctx.font = `${isSel || isHover ? "700 " : "600 "}${fs}px 'Noto Sans SC','Microsoft YaHei',sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "top";
-          ctx.globalAlpha = isSel || isHover ? 1 : Math.min(0.96, 0.78 + (dd / Math.max(6, maxDeg)) * 0.18);
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = C.bg;
-          ctx.strokeText(label, p.x, p.y + r + 6);
-          ctx.fillStyle = isSel || isHover ? C.accent : C.label;
-          ctx.fillText(label, p.x, p.y + r + 6);
+          const tw = ctx.measureText(label).width;
+          const box = { x1: p.x - tw / 2 - 3, x2: p.x + tw / 2 + 3, y1: p.y + r + 4, y2: p.y + r + 8 + fs + 2 };
+          const collides = labelBoxes.some((b) => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1);
+          if (!collides || isSel || isHover) {
+            labelBoxes.push(box);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.globalAlpha = isSel || isHover ? 1 : Math.min(0.96, 0.78 + (dd / Math.max(6, maxDeg)) * 0.18);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = C.bg;
+            ctx.strokeText(label, p.x, p.y + r + 6);
+            ctx.fillStyle = isSel || isHover ? C.accent : C.label;
+            ctx.fillText(label, p.x, p.y + r + 6);
+          }
         }
         ctx.globalAlpha = 1;
       });
@@ -286,10 +335,10 @@
       validEdges.forEach((e) => {
         if (e.from === n.id) {
           const o = byId.get(e.to);
-          if (o) items.push({ dir: "out", other: o, rel: e.rel, note: e.note });
+          if (o) items.push({ dir: "out", other: o, rel: e.rel, note: e.note, bridge: !!e.bridge || unitOf(o) !== unitOf(n) });
         } else if (e.to === n.id) {
           const o = byId.get(e.from);
-          if (o) items.push({ dir: "in", other: o, rel: e.rel, note: e.note });
+          if (o) items.push({ dir: "in", other: o, rel: e.rel, note: e.note, bridge: !!e.bridge || unitOf(o) !== unitOf(n) });
         }
       });
       return items;
@@ -335,12 +384,147 @@
           ${rels.length ? `<ul class="gs-rels">${rels.map((r) => `
             <li><span class="gs-rel">${esc(relLabel(r.rel))}</span>
             <span class="gs-arrow">${r.dir === "out" ? "→" : "←"}</span>
-            <a href="#" data-gnode="${esc(r.other.id)}">${esc(r.other.label || r.other.en || "")}</a>
+            <a href="#" data-gnode="${esc(r.other.id)}">${esc(EN() ? (r.other.en || r.other.label || "") : (r.other.label || r.other.en || ""))}</a>
+            ${r.bridge ? `<span class="gs-rel-bridge">${T("跨单元", "cross-unit")}${unitLabel(r.other) ? " · " + esc(unitLabel(r.other)) : ""}</span>` : ""}
             ${r.note ? `<em>${esc(r.note)}</em>` : ""}</li>`).join("")}</ul>`
           : `<div class="muted small">${T("这张图里还没有为它记录关系。", "No relations recorded for it in this network yet.")}</div>`}
         </div>`;
       side.hidden = false;
     }
+
+    /* ---------- 查找：按中文名、英文名或节点 id 搜索，并聚焦查看关联 ---------- */
+    function nodeTitle(n) { return esc(EN() ? (n.en || n.label || "") : (n.label || n.en || "")); }
+    function nodeSub(n) {
+      const first = EN() ? (n.label || "") : (n.en || "");
+      const type = typeLabel(n.type) || "";
+      return [first, type].filter(Boolean).join(" · ");
+    }
+    function findNodes(query) {
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) return [];
+      const scored = [];
+      nodes.forEach((n) => {
+        const label = String(n.label || "").toLowerCase();
+        const en = String(n.en || "").toLowerCase();
+        const id = String(n.id || "").toLowerCase();
+        let score = 0;
+        if (label === q || en === q) score = 100;
+        else if (label.startsWith(q) || en.startsWith(q) || id.endsWith("-" + q)) score = 72;
+        else if (label.includes(q) || en.includes(q)) score = 48;
+        else if (id.includes(q)) score = 20;
+        if (score > 0) scored.push({ n, score });
+      });
+      scored.sort((a, b) => b.score - a.score || (deg.get(b.n.id) || 0) - (deg.get(a.n.id) || 0) || String(a.n.label).localeCompare(String(b.n.label), "zh"));
+      return scored.slice(0, 8).map((x) => x.n);
+    }
+    function updateSearchActive() {
+      if (!suggest || suggest.hidden) return;
+      Array.from(suggest.querySelectorAll("[data-suggest]")).forEach((el, i) => {
+        el.classList.toggle("is-active", i === searchIndex);
+        el.setAttribute("aria-selected", i === searchIndex ? "true" : "false");
+      });
+      const act = suggest.querySelector(".is-active");
+      if (act && act.scrollIntoView) act.scrollIntoView({ block: "nearest" });
+    }
+    function closeSuggest() {
+      searchResults = [];
+      searchIndex = -1;
+      if (suggest) { suggest.hidden = true; suggest.innerHTML = ""; }
+      if (searchInput) searchInput.setAttribute("aria-expanded", "false");
+    }
+    function renderSuggest() {
+      const q = searchInput ? searchInput.value.trim() : "";
+      searchResults = findNodes(q);
+      searchIndex = searchResults.length ? 0 : -1;
+      if (!q) { closeSuggest(); return; }
+      if (!searchResults.length) {
+        suggest.innerHTML = `<div class="gs-empty">${T("没有找到匹配的节点，试试更短或更常见的词。", "No matching nodes. Try a shorter or more common keyword.")}</div>`;
+      } else {
+        suggest.innerHTML = searchResults.map((n, i) => `
+          <button type="button" role="option" aria-selected="${i === 0}" class="graph-suggest-item${i === 0 ? " is-active" : ""}" data-suggest="${esc(n.id)}">
+            <span class="gsi-dot" style="background:${nodeColor(n.type)}"></span>
+            <span class="gsi-text"><b>${nodeTitle(n)}</b><small>${esc(nodeSub(n))}</small></span>
+            <span class="gsi-unit">${esc(unitLabel(n))}</span>
+          </button>`).join("");
+      }
+      suggest.hidden = false;
+      if (searchInput) searchInput.setAttribute("aria-expanded", "true");
+    }
+    function focusNode(n) {
+      if (!n) return;
+      view.s = Math.max(view.s, Math.min(1.08, Math.max(0.78, view.s)));
+      view.ox = width / 2 - n.x * view.s;
+      view.oy = height / 2 - n.y * view.s;
+      draw();
+    }
+    function openSearchNode(n) {
+      if (!n) return;
+      searchActive = n;
+      if (searchInput) {
+        searchInput.value = EN() ? (n.en || n.label || "") : (n.label || n.en || "");
+        searchInput.setAttribute("aria-expanded", "false");
+      }
+      closeSuggest();
+      if (searchClear) searchClear.hidden = false;
+      focusNode(n);
+      selectNode(n);
+      // On phones/tablets the details panel stacks below the canvas; bring it
+      // into view so “查看他们的关联” actually lands on the relation list.
+      try {
+        if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+          setTimeout(() => {
+            try { side.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+            catch (_) { side.scrollIntoView(false); }
+          }, 60);
+        }
+      } catch (_) {}
+    }
+    function clearSearch(refocus) {
+      if (searchInput) { searchInput.value = ""; searchInput.setAttribute("aria-expanded", "false"); }
+      if (searchClear) searchClear.hidden = true;
+      searchActive = null;
+      closeSuggest();
+      selectNode(null);
+      fit();
+      if (refocus && searchInput) { try { searchInput.focus(); } catch (_) {} }
+    }
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        if (searchClear) searchClear.hidden = !searchInput.value;
+        renderSuggest();
+      });
+      searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) renderSuggest(); });
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          if (suggest.hidden) renderSuggest();
+          if (!searchResults.length) return;
+          e.preventDefault();
+          searchIndex = (searchIndex + (e.key === "ArrowDown" ? 1 : -1) + searchResults.length) % searchResults.length;
+          updateSearchActive();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (!suggest.hidden && searchResults.length) {
+            openSearchNode(searchResults[searchIndex >= 0 ? searchIndex : 0]);
+          } else {
+            const found = findNodes(searchInput.value);
+            if (found.length) openSearchNode(found[0]);
+          }
+        } else if (e.key === "Escape") {
+          if (!suggest.hidden) { e.preventDefault(); e.stopPropagation(); closeSuggest(); }
+          else if (searchInput.value) { e.preventDefault(); e.stopPropagation(); clearSearch(false); }
+        }
+      });
+    }
+    if (searchClear) {
+      searchClear.hidden = true;
+      searchClear.addEventListener("click", (e) => {
+        e.preventDefault();
+        clearSearch(true);
+      });
+    }
+    document.addEventListener("pointerdown", (e) => {
+      if (searchWrap && !searchWrap.contains(e.target)) closeSuggest();
+    }, true);
 
     /* ---------- 交互 ---------- */
     function hitNode(px, py) {
@@ -440,6 +624,12 @@
         if (n) { selectNode(n); }
         return;
       }
+      const sug = e.target.closest("[data-suggest]");
+      if (sug) {
+        const n = byId.get(sug.dataset.suggest);
+        if (n) openSearchNode(n);
+        return;
+      }
       const termBtn = e.target.closest("[data-term]");
       if (termBtn) {
         // 交给 boot.js 的全局 data-term 处理
@@ -477,6 +667,16 @@
       selected() { return selected ? selected.id : null; },
       count() { return { nodes: nodes.length, edges: edges.length }; },
       sideHtml() { return side ? side.innerHTML : ""; },
+      search(query) {
+        if (!searchInput) return null;
+        const q = String(query || "").trim();
+        if (searchClear) searchClear.hidden = !q;
+        searchInput.value = q;
+        const found = findNodes(q);
+        if (!found.length) { renderSuggest(); return null; }
+        openSearchNode(found[0]);
+        return found[0].id;
+      },
     };
   }
 

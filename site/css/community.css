@@ -1,0 +1,283 @@
+/* ==========================================================================
+   AP History · 社区
+   ========================================================================== */
+.community-page { max-width: 1080px; margin: 0 auto; }
+
+/* ---------- 顶部标题区 ---------- */
+.community-head {
+  position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  overflow: hidden; padding: 32px 34px 29px; border-radius: 24px;
+  color: #f7f0e1; border: 1px solid rgba(255, 248, 234, 0.10);
+  background:
+    radial-gradient(640px 300px at 104% -30%, rgba(214, 167, 91, 0.30), transparent 65%),
+    linear-gradient(135deg, #173132 0%, #204442 52%, #2a3e32 100%);
+  box-shadow: 0 18px 44px rgba(24, 44, 42, 0.16);
+}
+.community-head::before {
+  content: "COMMUNITY"; position: absolute; right: -6px; bottom: -42px;
+  font: 700 clamp(64px, 11vw, 128px)/1 var(--serif); letter-spacing: 0.04em;
+  color: rgba(255, 248, 234, 0.045); pointer-events: none; white-space: nowrap;
+}
+.community-head::after {
+  content: ""; position: absolute; right: 6%; top: -88px; width: 300px; height: 300px; border-radius: 50%;
+  border: 1px solid rgba(233, 205, 151, 0.16); pointer-events: none;
+  box-shadow: 0 0 0 26px rgba(233, 205, 151, 0.025), 0 0 0 62px rgba(233, 205, 151, 0.02);
+}
+.community-head-copy { position: relative; z-index: 1; max-width: 720px; }
+.community-head .eyebrow {
+  margin-bottom: 10px; color: #e8bf83; font: 700 11.5px/1.4 var(--sans); letter-spacing: 0.2em; text-transform: uppercase;
+}
+.community-head h1 {
+  margin: 0 0 11px; color: #fffaef; font-size: clamp(28px, 4.2vw, 44px); line-height: 1.22; letter-spacing: 0.01em;
+}
+.community-head p { margin: 0; max-width: 620px; color: rgba(247, 240, 225, 0.78); font-size: 14.5px; line-height: 1.85; }
+.community-head-side { position: relative; z-index: 1; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.community-head .btn.ghost {
+  color: #f8f1e2; border-color: rgba(255, 248, 234, 0.27); background: rgba(255, 255, 255, 0.07);
+  box-shadow: none; white-space: nowrap;
+}
+.community-head .btn.ghost:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 248, 234, 0.42); }
+.community-rule-chips { display: flex; align-items: center; gap: 6px; color: rgba(246, 236, 217, 0.62); font-size: 11.5px; letter-spacing: 0.06em; }
+.community-rule-chips i { font-style: normal; opacity: 0.45; }
+
+/* ---------- 分区切换 / 发帖入口 ---------- */
+.community-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 20px 0 14px; }
+.community-zones { display: inline-flex; gap: 5px; padding: 5px; border-radius: 15px; border: 1px solid var(--line); background: var(--paper-2); }
+.community-zone {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 13px;
+  border: 0; border-radius: 11px; background: transparent; color: var(--ink-2); font-size: 13.5px; font-weight: 600;
+  cursor: pointer; transition: 0.18s; white-space: nowrap;
+}
+.community-zone:hover { color: var(--ink); background: rgba(255, 253, 247, 0.55); }
+.community-zone.is-active { color: #f8f3e7; background: var(--ink); box-shadow: 0 2px 8px rgba(32, 36, 31, 0.18); }
+.cz-icon { font-size: 13px; opacity: 0.9; }
+.cz-count { display: inline-grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 8px; background: rgba(76, 81, 71, 0.10); font-size: 11px; line-height: 1; font-weight: 700; }
+.community-zone.is-active .cz-count { background: rgba(255, 248, 235, 0.18); color: #fff9ec; }
+.community-bar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.community-icon-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font-size: 19px; line-height: 1;
+  cursor: pointer; box-shadow: var(--shadow-sm); transition: 0.16s;
+}
+.community-icon-btn:hover { color: var(--accent); border-color: var(--line-2); transform: translateY(-1px); }
+.community-new-btn { min-height: 40px; padding: 9px 17px; }
+.community-bar .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff8ee; }
+.community-bar .btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+
+/* ---------- 发帖框 ---------- */
+.community-composer { margin: 4px 0 20px; }
+.cc-form {
+  padding: 22px 24px 20px; border-radius: 20px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: var(--shadow); animation: ccIn 0.24s ease both;
+}
+@keyframes ccIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.cc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.cc-head .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; margin-bottom: 3px; }
+.cc-head h2 { margin: 0; font-size: 23px; }
+.cc-close {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper);
+  color: var(--ink-2); font-size: 15px; cursor: pointer; display: grid; place-items: center; flex: 0 0 auto;
+}
+.cc-close:hover { color: var(--ink); border-color: var(--line-2); }
+.cc-zone-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; margin: 0 0 14px; padding: 0; }
+.cc-zone-choice legend { grid-column: 1 / -1; margin-bottom: 5px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.cc-radio { position: relative; display: block; cursor: pointer; }
+.cc-radio input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cc-radio-card {
+  display: flex; flex-direction: column; gap: 3px; min-height: 64px; padding: 10px 13px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--paper); transition: 0.16s;
+}
+.cc-radio-card b { font-size: 13.5px; color: var(--ink); }
+.cc-radio-card small { font-size: 12px; line-height: 1.65; color: var(--ink-3); }
+.cc-radio input:checked + .cc-radio-card { border-color: var(--accent); background: rgba(168, 88, 42, 0.075); box-shadow: 0 0 0 2px rgba(168, 88, 42, 0.13); }
+.cc-radio input:focus-visible + .cc-radio-card { outline: 2px solid var(--navy); outline-offset: 2px; }
+.cc-field { display: block; margin-bottom: 13px; }
+.cc-field > span { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.cc-field small { font-weight: 400; color: var(--ink-3); font-size: 12px; }
+.cc-field em { margin-left: auto; font-style: normal; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cc-field input, .cc-field textarea {
+  width: 100%; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink);
+  border-radius: 11px; padding: 10px 13px; font: inherit; font-size: 16px; line-height: 1.65;
+  outline: none; transition: 0.16s;
+}
+.cc-field textarea { resize: vertical; min-height: 118px; }
+.cc-field input:focus, .cc-field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(168, 88, 42, 0.12); background: var(--card); }
+.cc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+.cc-hint { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+.cc-foot .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff8ee; }
+.cc-foot .btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+.cc-foot .btn.primary:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- 列表头 ---------- */
+.community-feed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 4px 2px 11px; }
+.community-feed-head b { font-family: var(--serif); font-size: 19px; }
+.community-feed-head span { color: var(--ink-3); font-size: 12.5px; }
+.community-feed-head > div span { margin-left: 2px; }
+.community-order { white-space: nowrap; font-size: 11.5px !important; letter-spacing: 0.03em; }
+
+/* ---------- 帖子卡片 ---------- */
+.community-feed { display: flex; flex-direction: column; gap: 15px; }
+.community-post {
+  position: relative; padding: 20px 22px 18px 24px; border-radius: 19px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  animation: cpIn 0.28s ease both;
+}
+@keyframes cpIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.community-post::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; width: 3px; border-radius: 0 3px 3px 0; background: #4c8a75; }
+.community-post.is-anon::before { background: #8a70b3; }
+.cp-head { display: flex; align-items: flex-start; gap: 11px; }
+.cp-avatar {
+  flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  color: #f9f3e6; font-family: var(--serif); font-size: 17px; font-weight: 700; line-height: 1;
+  background: linear-gradient(145deg, #3f7666, #285446); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.cp-avatar.is-anon { background: linear-gradient(145deg, #8670ad, #5e4a82); }
+.cp-avatar.is-admin { background: linear-gradient(145deg, #b78a3e, #8d6324); }
+.cp-meta { min-width: 0; flex: 1; }
+.cp-author-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; }
+.cp-author { font-size: 14px; color: var(--ink); line-height: 1.45; overflow-wrap: anywhere; }
+.cp-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.cp-badge.is-admin { color: #6e4a13; background: rgba(185, 138, 47, 0.19); }
+.cp-badge.is-own { color: var(--ink-2); background: var(--paper-2); }
+.cp-badge.is-banned { color: #8e2b23; background: rgba(176, 58, 46, 0.12); }
+.cp-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin-top: 4px; color: var(--ink-3); font-size: 11.5px; }
+.cp-zone-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 6px; font-size: 11px; line-height: 1.7; font-weight: 600; }
+.cp-zone-badge.is-real { color: #25604f; background: rgba(63, 118, 102, 0.12); }
+.cp-zone-badge.is-anon { color: #5e4685; background: rgba(138, 112, 179, 0.14); }
+.cp-edited { opacity: 0.8; }
+.cp-post-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px 10px; flex: 0 0 auto; max-width: 150px; }
+.cp-link { border: 0; background: none; padding: 2px 1px; cursor: pointer; font-size: 11.5px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+.cp-link:hover { color: var(--ink); }
+.cp-link-danger:hover { color: #a53b30; }
+.cp-link-admin { color: var(--accent); font-weight: 600; }
+.cp-link-admin:hover { color: var(--accent-2); }
+.cp-title { margin: 13px 0 7px; font-size: 21px; line-height: 1.42; letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.community-post.is-anon .cp-title { font-style: italic; }
+.cp-content { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.cp-comments { margin-top: 15px; padding: 12px 14px 12px; border-radius: 13px; background: var(--paper); border: 1px solid var(--line); }
+.cp-comments-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--ink-3); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.cp-comments-list { display: flex; flex-direction: column; gap: 9px; }
+.cp-comment { display: flex; gap: 8px; align-items: flex-start; }
+.cp-comment-avatar { flex: 0 0 auto; display: grid; place-items: center; width: 25px; height: 25px; margin-top: 1px; border-radius: 8px; background: var(--paper-2); color: var(--ink-2); font-size: 11.5px; font-weight: 700; }
+.cp-comment-body { min-width: 0; flex: 1; }
+.cp-comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; color: var(--ink-3); font-size: 11.5px; line-height: 1.5; }
+.cp-comment-meta b { color: var(--ink-2); font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+.cp-mini-badge { padding: 0 5px; border-radius: 5px; background: var(--paper-2); color: var(--ink-2); font-size: 10px; line-height: 1.65; }
+.cp-mini-badge.is-own { opacity: 0.8; }
+.cp-comment-meta .cp-link { margin-left: 1px; }
+.cp-time { opacity: 0.85; }
+.cp-comment-text { margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.72; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.cp-no-comments { padding: 4px 0 6px; color: var(--ink-3); font-size: 12px; }
+.cp-comment-form { display: flex; gap: 7px; margin-top: 10px; }
+.cp-comment-form input {
+  flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px;
+  background: var(--card); color: var(--ink); font: inherit; font-size: 14px; outline: none;
+}
+.cp-comment-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(168, 88, 42, 0.10); }
+.cp-comment-form .btn.small { flex: 0 0 auto; min-height: 36px; padding: 5px 14px; }
+
+/* ---------- 空状态 / 加载 ---------- */
+.community-state { text-align: center; padding: 46px 20px 42px; border-radius: 19px; background: var(--card); border: 1px dashed var(--line-2); }
+.cst-icon { font-size: 34px; line-height: 1; margin-bottom: 11px; }
+.community-state h3 { font-size: 22px; margin: 0 0 6px; }
+.community-state p { color: var(--ink-2); margin: 0 auto 16px; max-width: 460px; font-size: 13.5px; }
+.community-skeleton { display: flex; flex-direction: column; gap: 14px; }
+.cs-card { padding: 22px; border-radius: 19px; background: var(--card); border: 1px solid var(--line); }
+.cs-card span, .cs-card i { display: block; border-radius: 7px; background: linear-gradient(90deg, var(--paper-2) 25%, var(--paper) 37%, var(--paper-2) 63%); background-size: 400% 100%; animation: csShimmer 1.4s ease infinite; }
+.cs-card span { width: 42px; height: 42px; border-radius: 12px; margin-bottom: 15px; }
+.cs-card i { height: 13px; width: 90%; margin-bottom: 8px; }
+.cs-card i.short { width: 56%; margin-bottom: 0; }
+@keyframes csShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* ---------- 社区公约弹窗 ---------- */
+body.community-guide-open { overflow: hidden; }
+.community-guide-layer {
+  position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center;
+  padding: 24px; overflow-y: auto; background: rgba(9, 16, 16, 0.58);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  opacity: 0; transition: opacity 0.22s ease;
+}
+.community-guide-layer.is-open { opacity: 1; }
+.community-guide {
+  position: relative; width: min(560px, 100%); max-height: calc(100vh - 48px); overflow-y: auto;
+  padding: 32px 36px 30px; border-radius: 25px; color: #24332e;
+  background: linear-gradient(165deg, #fffaf0 0%, #fbf3e4 100%);
+  box-shadow: 0 28px 80px rgba(4, 12, 13, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transform: translateY(14px) scale(0.985); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.community-guide-layer.is-open .community-guide { transform: none; }
+.community-guide::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 25px 25px 0 0;
+  background: linear-gradient(90deg, #b98a2f, #a8582a 45%, #3f7666);
+}
+.cg-close {
+  position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 50%; border: 1px solid rgba(110, 86, 48, 0.16); background: #fbf5ea; color: #5b5244;
+  font-size: 15px; cursor: pointer; box-shadow: 0 2px 8px rgba(61, 45, 24, 0.07);
+}
+.cg-close:hover { color: #2b2d27; background: #fffdf8; }
+.cg-emoji {
+  display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 14px; border-radius: 18px;
+  font-size: 31px; line-height: 1; background: linear-gradient(145deg, #fbf0d9, #f3e1be);
+  box-shadow: inset 0 0 0 1px rgba(185, 138, 47, 0.16), 0 8px 18px rgba(98, 68, 23, 0.10);
+}
+.cg-eyebrow { margin-bottom: 7px; color: #a2701f; font: 700 11px/1.5 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; }
+.community-guide h2 { margin: 0 0 9px; color: #20312c; font-size: clamp(25px, 4.2vw, 32px); line-height: 1.32; letter-spacing: 0.01em; }
+.cg-lead { margin: 0 0 14px; color: #4a5a51; font-size: 14px; line-height: 1.85; }
+.cg-rules { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.cg-rules li { position: relative; padding: 9px 12px 9px 30px; border-radius: 11px; background: rgba(255, 253, 247, 0.7); border: 1px solid rgba(206, 190, 158, 0.42); font-size: 13px; line-height: 1.7; color: #4a5a51; }
+.cg-rules li::before { content: "✦"; position: absolute; left: 12px; top: 9px; color: #b1792f; font-size: 11px; }
+.cg-rules b { display: inline; margin-right: 6px; color: #24352e; font-weight: 700; }
+.cg-rules span { color: #4b5b52; }
+.cg-warn { margin: 0 0 10px; padding: 9px 12px; border-left: 3px solid #b46a35; border-radius: 0 8px 8px 0; background: rgba(180, 106, 53, 0.085); color: #6e4f30; font-size: 12.5px; line-height: 1.75; }
+.cg-note { margin: 0 0 16px; color: #7b8175; font-size: 11.5px; line-height: 1.7; }
+.cg-btn { width: 100%; min-height: 46px; background: linear-gradient(135deg, #2d5145, #1e3b36) !important; border-color: #1e3b36 !important; color: #fff8e8 !important; font-weight: 700; border-radius: 12px; box-shadow: 0 8px 18px rgba(29, 62, 54, 0.20); }
+.cg-btn:hover { filter: brightness(1.08); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 760px) {
+  .community-head { padding: 24px 20px 21px; border-radius: 20px; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .community-head h1 { font-size: clamp(27px, 8vw, 36px); }
+  .community-head p { font-size: 13.5px; line-height: 1.8; }
+  .community-head-side { align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; }
+  .community-head::before { font-size: 76px; bottom: -24px; }
+  .community-bar { align-items: stretch; gap: 9px; margin-top: 15px; }
+  .community-zones { width: 100%; }
+  .community-zone { flex: 1; justify-content: center; padding: 6px 6px; gap: 4px; min-height: 40px; font-size: 12.8px; }
+  .cz-icon { font-size: 12px; }
+  .community-bar-actions { width: 100%; }
+  .community-new-btn { flex: 1; min-height: 44px; }
+  .community-icon-btn { width: 44px; height: 44px; }
+  .cc-form { padding: 18px 15px 16px; border-radius: 17px; }
+  .cc-zone-choice { grid-template-columns: 1fr; }
+  .cc-foot .btn.primary { width: 100%; min-height: 44px; }
+  .community-post { padding: 16px 14px 14px 17px; border-radius: 17px; }
+  .cp-avatar { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
+  .cp-head { gap: 8px; flex-wrap: wrap; }
+  .cp-post-actions { max-width: none; width: 100%; justify-content: flex-start; padding-left: 44px; gap: 4px 12px; margin-top: -2px; }
+  .cp-link { min-height: 28px; display: inline-flex; align-items: center; font-size: 12px; }
+  .cp-title { font-size: 19px; margin-top: 11px; }
+  .cp-content { font-size: 14px; line-height: 1.82; }
+  .cp-comments { padding: 10px 10px 10px; margin-top: 13px; }
+  .cp-comment-form input { font-size: 16px; min-height: 42px; padding: 8px 10px; }
+  .cp-comment-form .btn.small { min-height: 42px; padding: 5px 13px; }
+  .community-feed-head b { font-size: 17px; }
+  .community-guide-layer { align-items: flex-end; padding: 10px 8px 8px; }
+  .community-guide { width: 100%; max-height: calc(100dvh - 16px); padding: 26px 20px 22px; border-radius: 24px 24px 18px 18px; }
+  .cg-close { top: 12px; right: 12px; width: 38px; height: 38px; }
+  .cg-emoji { width: 50px; height: 50px; border-radius: 15px; font-size: 27px; margin-bottom: 12px; }
+  .cg-rules li { padding: 8px 10px 8px 27px; font-size: 12.8px; }
+  .cg-rules li::before { left: 10px; top: 8px; }
+  .community-rule-chips { font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .community-head { padding: 21px 16px 18px; }
+  .community-zone { font-size: 12px; padding: 6px 4px; }
+  .cz-count { min-width: 19px; height: 19px; font-size: 10px; }
+  .community-post { padding-left: 15px; padding-right: 12px; }
+  .cp-post-actions { padding-left: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-guide-layer, .community-guide, .community-post, .cc-form { transition: none !important; animation: none !important; }
+}

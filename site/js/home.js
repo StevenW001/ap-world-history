@@ -44,25 +44,43 @@
     return A.EN() ? (e.nameEn || ERA_NAMES_EN[e.id] || e.name) : e.name;
   }
 
-  /* 彩色编号的单元速览：首页和学习页共用。 */
+  /* 大号彩色编号的「单元导航」：首页和学习页共用，让 10 个单元一眼可辨、一步直达。 */
   function unitDirectoryHTML() {
     const units = A.data.units.slice().sort((a, b) => Number(a.id) - Number(b.id));
+    let readTopics = 0;
+    let totalTopics = 0;
     const items = units.map((u, i) => {
       const era = A.eraOf(u.id);
+      const st = A.stats.unitStats(u.id);
+      readTopics += st.read;
+      totalTopics += st.topics;
       const isPrologue = String(u.id) === "0";
       const num = isPrologue ? "序" : String(u.id).padStart(2, "0");
       const zh = u.titleZh || A.unitZhLabel(u);
-      const name = A.EN() ? (u.short || "Unit " + u.id) : (zh || u.title || "");
-      return `<a class="ud-item era-${era}${isPrologue ? " is-prologue" : ""}" href="#/unit/${encodeURIComponent(u.id)}" style="--era:var(--era-${era});--i:${i}" aria-label="${esc(A.L("进入", "Open") + " " + (isPrologue ? "Prologue" : "Unit " + u.id) + " · " + (u.title || "") + (zh ? " · " + zh : ""))}">
-        <span class="ud-num" aria-hidden="true">${esc(num)}</span>
-        <span class="ud-text"><b>${esc(name)}</b><small>${esc(u.period || "")}</small></span>
-        <span class="ud-go" aria-hidden="true">${TOOL_ICONS.arrow}</span>
+      const primary = A.EN() ? (u.title || "") : (zh || u.title || "");
+      const secondary = A.EN() ? (zh || "") : (u.title || "");
+      const state = st.read ? `${st.read}/${st.topics} ${A.L("已读", "read")}` : A.L("未开始", "Not started");
+      const aria = A.L("进入", "Open") + " " + (isPrologue ? "Prologue" : "Unit " + u.id) + " · " + (u.title || "") + (zh ? " · " + zh : "");
+      return `<a class="ud-item era-${era}${isPrologue ? " is-prologue" : ""}${st.read ? " is-read" : ""}" href="#/unit/${encodeURIComponent(u.id)}" style="--era:var(--era-${era});--i:${i}" aria-label="${esc(aria)}">
+        <span class="ud-top">
+          <span class="ud-num" aria-hidden="true">${esc(num)}</span>
+          <span class="ud-state">${esc(state)}<span class="ud-go" aria-hidden="true">${TOOL_ICONS.arrow}</span></span>
+        </span>
+        <span class="ud-text">
+          <b>${esc(primary)}</b>
+          ${secondary && secondary !== primary ? `<em>${esc(secondary)}</em>` : ""}
+          <small>${esc(u.period || "")}</small>
+        </span>
+        <span class="ud-track" aria-hidden="true"><i style="width:${st.pct}%"></i></span>
       </a>`;
     }).join("");
-    return `<nav class="unit-directory" aria-label="${esc(A.L("单元速览", "Unit directory"))}">
+    return `<nav class="unit-directory" aria-label="${esc(A.L("单元导航", "Unit map"))}">
       <div class="ud-head">
-        <span class="ud-label"><i aria-hidden="true">✦</i> ${A.L("单元速览", "UNIT DIRECTORY")}</span>
-        <span class="ud-hint">${A.L("点选任意单元，直接进入", "Pick a unit to jump straight in")} <b aria-hidden="true">→</b></span>
+        <div class="ud-headline">
+          <span class="ud-label"><i aria-hidden="true">✦</i> ${A.L("单元导航", "UNIT MAP")} · ${A.L("十个单元", "10 UNITS")}</span>
+          <h2 class="ud-title">${A.L("从哪里开始，你说了算。", "Start wherever you like.")}</h2>
+        </div>
+        <div class="ud-hint"><b>${readTopics} / ${totalTopics}</b> ${A.L("小节已读", "topics read")} · <span>${A.L("点击任意单元，直接进入", "Tap any unit to jump straight in")}</span> <b aria-hidden="true">→</b></div>
       </div>
       <div class="ud-grid">${items}</div>
     </nav>`;
